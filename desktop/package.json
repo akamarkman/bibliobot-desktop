@@ -1,7 +1,7 @@
 {
   "name": "bibliobot",
   "productName": "Bibliobot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Search every Bay Area BiblioCommons library at once for books, movies on disc and video games.",
   "author": "akamarkman",
   "homepage": "https://akamarkman.com/",
