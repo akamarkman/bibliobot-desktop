@@ -25,6 +25,7 @@
     },
     "files": [
       "main.js",
+      "updates.js",
       "loading.html",
       "package.json"
     ],
@@ -65,11 +66,22 @@
       "category": "Education",
       "artifactName": "Bibliobot-${version}-linux-${arch}.${ext}",
       "syncDesktopName": true
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "akamarkman",
+        "repo": "bibliobot-desktop",
+        "releaseType": "release"
+      }
+    ]
   },
   "allowScripts": {
     "electron@39.8.10": true,
     "electron-winstaller@5.4.0": true
   },
-  "desktopName": "bibliobot.desktop"
+  "desktopName": "bibliobot.desktop",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
 }

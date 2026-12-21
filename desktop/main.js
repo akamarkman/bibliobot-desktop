@@ -6,10 +6,12 @@ const { app, BrowserWindow, shell, Menu } = require("electron");
 const { spawn } = require("child_process");
 const fs = require("fs");
 const path = require("path");
+const { startUpdates } = require("./updates");
 
 let server = null;
 let win = null;
 let quitting = false;
+let checkForUpdates = () => {};
 
 function serverPath() {
   const exe = process.platform === "win32" ? "bibliobot-server.exe" : "bibliobot-server";
@@ -96,7 +98,23 @@ function createWindow() {
 
 function buildMenu() {
   const template = [
-    ...(process.platform === "darwin" ? [{ role: "appMenu" }] : []),
+    ...(process.platform === "darwin"
+      ? [{
+          label: app.name,
+          submenu: [
+            { role: "about" },
+            { label: "Check for Updates...", click: () => checkForUpdates(true) },
+            { type: "separator" },
+            { role: "services" },
+            { type: "separator" },
+            { role: "hide" },
+            { role: "hideOthers" },
+            { role: "unhide" },
+            { type: "separator" },
+            { role: "quit" },
+          ],
+        }]
+      : []),
     { role: "fileMenu" },
     { role: "editMenu" },
     {
@@ -114,6 +132,9 @@ function buildMenu() {
     },
     { role: "viewMenu" },
     { role: "windowMenu" },
+    ...(process.platform === "darwin"
+      ? []
+      : [{ label: "Help", submenu: [{ label: "Check for Updates...", click: () => checkForUpdates(true) }] }]),
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
@@ -137,6 +158,7 @@ if (!app.requestSingleInstanceLock()) {
     buildMenu();
     createWindow();
     startServer();
+    checkForUpdates = startUpdates(() => win);
   });
   app.on("window-all-closed", () => app.quit());
   app.on("before-quit", () => { quitting = true; stopServer(); });

@@ -58,6 +58,9 @@ jobs:
             desktop/dist/Bibliobot-*.dmg
             desktop/dist/Bibliobot-*.exe
             desktop/dist/Bibliobot-*.AppImage
+            desktop/dist/Bibliobot-*.blockmap
+            desktop/dist/latest.yml
+            desktop/dist/latest-linux.yml
           if-no-files-found: error
 
   release:
