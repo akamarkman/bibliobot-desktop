@@ -1,0 +1,219 @@
+"""Bibliobot, the downloadable edition: Shelf (books), Rewind (movies on disc) and
+Game Finder (video games) in one local program.
+
+Started by the double-click launchers next to this folder. It serves the three
+apps on this computer only (127.0.0.1), opens the home page in the default
+browser, and refreshes Rewind's new-arrivals grid in the background once a day
+while it runs. Everything it saves (searches cache, watchlist, settings, the
+arrivals feed) lives in ``~/.bibliobot``; deleting that folder resets it.
+"""
+
+import json
+import logging
+import os
+import socket
+import sys
+import threading
+import time
+import urllib.request
+import webbrowser
+from pathlib import Path
+
+# When frozen into the desktop app, the bundled files live in sys._MEIPASS.
+HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+sys.path.insert(0, str(HERE / "src"))
+
+HOME = Path(os.environ.get("BIBLIOBOT_HOME", Path.home() / ".bibliobot"))
+PREFERRED_PORT = int(os.environ.get("BIBLIOBOT_PORT", "8765"))
+WATCH_EVERY_SECONDS = 24 * 60 * 60
+
+# The three apps read their data locations from the environment when they are
+# imported, so these must be set before the imports below.
+os.environ.setdefault("LIBRARY_SEARCH_DATA_DIR", str(HOME / "books"))
+os.environ.setdefault("GAME_FINDER_DATA_DIR", str(HOME / "games"))
+os.environ.setdefault("DISC_FINDER_DATA_DIR", str(HOME / "movies"))
+os.environ.setdefault("DISC_WATCH_DATA_DIR", str(HOME / "movies-watch"))
+os.environ.setdefault("DISC_FINDER_ARRIVALS_FILE", str(HOME / "movies-watch" / "new_movies.json"))
+os.environ.setdefault("OMDB_API_KEY_FILE", str(HOME / "omdb_api_key"))
+
+from flask import Flask, Response, redirect, request  # noqa: E402
+from werkzeug.middleware.dispatcher import DispatcherMiddleware  # noqa: E402
+from werkzeug.serving import run_simple  # noqa: E402
+
+from disc_finder import disc_movies_watch  # noqa: E402
+from disc_finder import runner as movies_app  # noqa: E402
+from game_finder import runner as games_app  # noqa: E402
+from library_search import runner as books_app  # noqa: E402
+from library_search.catalog import HttpFetcher  # noqa: E402
+
+_STATUS_FILE = HOME / "status.json"
+
+
+def _open_in_browser(url: str) -> bool:
+    # In the workspace these apps open a catalog page in a workspace window; here
+    # the server runs on the user's own computer, so their browser is the window.
+    return webbrowser.open_new_tab(url)
+
+
+def _install_bundled_key() -> None:
+    """Copy a movie-info key shipped inside the download (if the sender chose to
+    include one) into the user's data folder, without overwriting their own."""
+    bundled = HERE / "omdb_api_key"
+    target = Path(os.environ["OMDB_API_KEY_FILE"])
+    if bundled.is_file() and not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(bundled.read_text().strip())
+
+
+def _read_status() -> dict:
+    try:
+        return json.loads(_STATUS_FILE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_status(status: dict) -> None:
+    HOME.mkdir(parents=True, exist_ok=True)
+    _STATUS_FILE.write_text(json.dumps(status, indent=2))
+
+
+def _refresh_arrivals_once() -> None:
+    status = _read_status()
+    status["arrivals_state"] = "checking"
+    _write_status(status)
+    fetcher = HttpFetcher()
+    try:
+        if not status.get("arrivals_seeded"):
+            # First run: fill the arrivals grid with what the libraries added
+            # recently, rather than starting empty and waiting a day.
+            disc_movies_watch.backfill(fetcher)
+            status["arrivals_seeded"] = True
+        else:
+            disc_movies_watch.run_once(fetcher, deliver=False, persist=True)
+        status["arrivals_checked_at"] = time.time()
+        status["arrivals_state"] = "ok"
+    except Exception as exc:  # noqa: BLE001 - a failed check must never take the app down
+        status["arrivals_state"] = "failed"
+        status["arrivals_error"] = str(exc)[:300]
+    _write_status(status)
+
+
+def _arrivals_loop() -> None:
+    while True:  # noqa: daemon loop, ends with the program
+        last = _read_status().get("arrivals_checked_at") or 0
+        wait = last + WATCH_EVERY_SECONDS - time.time()
+        if wait > 0:
+            time.sleep(min(wait, 3600))
+            continue
+        _refresh_arrivals_once()
+
+
+def build_app() -> DispatcherMiddleware:
+    for flask_app, key in (
+        (books_app.app, "library_search_opener"),
+        (games_app.app, "game_finder_opener"),
+        (movies_app.app, "disc_finder_opener"),
+    ):
+        flask_app.config[key] = _open_in_browser
+
+    hub = Flask("bibliobot_hub", static_folder=None)
+
+    @hub.route("/")
+    def home() -> Response:
+        return Response((HERE / "home.html").read_text(encoding="utf-8"), mimetype="text/html")
+
+    @hub.route("/health")
+    def health() -> Response:
+        return Response('{"status": "ok", "app": "bibliobot"}', mimetype="application/json")
+
+    key_file = Path(os.environ["OMDB_API_KEY_FILE"])
+
+    @hub.route("/api/status")
+    def status() -> Response:
+        payload = dict(_read_status())
+        payload["has_movie_key"] = key_file.is_file() and bool(key_file.read_text().strip())
+        return Response(json.dumps(payload), mimetype="application/json")
+
+    @hub.route("/api/movie-key", methods=["POST"])
+    def movie_key() -> Response:
+        key = "".join(ch for ch in (request.get_json(silent=True) or {}).get("key", "") if ch.isalnum())
+        if not key:
+            return Response('{"ok": false}', status=400, mimetype="application/json")
+        key_file.parent.mkdir(parents=True, exist_ok=True)
+        key_file.write_text(key)
+        return Response('{"ok": true}', mimetype="application/json")
+
+    # Each app's page uses relative links ("api/search"), so it must be served
+    # with a trailing slash for them to resolve under its prefix.
+    for prefix in ("books", "movies", "games"):
+        hub.add_url_rule(f"/{prefix}", f"{prefix}_slash", lambda p=prefix: redirect(f"/{p}/"))
+
+    return DispatcherMiddleware(
+        hub, {"/books": books_app.app, "/movies": movies_app.app, "/games": games_app.app}
+    )
+
+
+def _already_running(port: int) -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=1) as resp:
+            return b"bibliobot" in resp.read()
+    except OSError:
+        return False
+
+
+def _port_free(port: int) -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        return sock.connect_ex(("127.0.0.1", port)) != 0
+
+
+def _pick_port() -> int:
+    for port in range(PREFERRED_PORT, PREFERRED_PORT + 50):
+        if _port_free(port):
+            return port
+    raise SystemExit("Bibliobot could not find a free port to run on.")
+
+
+def _exit_when_parent_closes() -> None:
+    """In the desktop app, the window holds this program's input open. When the
+    window goes away (even by crashing), input ends and the server quits with it."""
+    try:
+        while sys.stdin.read(1024):
+            pass
+    finally:
+        os._exit(0)
+
+
+def main() -> None:
+    desktop = os.environ.get("BIBLIOBOT_DESKTOP") == "1"
+    if desktop:
+        threading.Thread(target=_exit_when_parent_closes, name="parent-watch", daemon=True).start()
+    elif _already_running(PREFERRED_PORT):
+        url = f"http://127.0.0.1:{PREFERRED_PORT}/"
+        print(f"Bibliobot is already running. Opening {url}")
+        webbrowser.open_new_tab(url)
+        return
+
+    HOME.mkdir(parents=True, exist_ok=True)
+    _install_bundled_key()
+    port = _pick_port()
+    url = f"http://127.0.0.1:{port}/"
+
+    threading.Thread(target=_arrivals_loop, name="arrivals", daemon=True).start()
+    if not desktop and os.environ.get("BIBLIOBOT_NO_BROWSER") != "1":
+        threading.Timer(1.0, lambda: webbrowser.open_new_tab(url)).start()
+
+    if desktop:
+        # The desktop window reads this line to learn where to point itself.
+        print(f"BIBLIOBOT_URL={url}", flush=True)
+    print("", flush=True)
+    print("  Bibliobot is running.")
+    print(f"  Open {url} in your browser if it did not open by itself.")
+    print("  Keep this window open while you use it. Close it to quit.")
+    print("", flush=True)
+    # Hide the web server's developer warning and per-request lines from the window.
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)
+    run_simple("127.0.0.1", port, build_app(), threaded=True, use_reloader=False, use_debugger=False)
+
+
+if __name__ == "__main__":
+    main()

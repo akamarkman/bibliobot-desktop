@@ -1,0 +1,522 @@
+[
+  {
+    "system_id": "paloalto",
+    "system": "Palo Alto City Library",
+    "branch": "Children's Library",
+    "address": "1276 Harriet Street, Palo Alto, CA 94301",
+    "lat": 37.4448143,
+    "lng": -122.14519
+  },
+  {
+    "system_id": "paloalto",
+    "system": "Palo Alto City Library",
+    "branch": "College Terrace Library",
+    "address": "2300 Wellesley St., Palo Alto, CA 94306",
+    "lat": 37.4228172,
+    "lng": -122.1489278
+  },
+  {
+    "system_id": "paloalto",
+    "system": "Palo Alto City Library",
+    "branch": "Downtown Library",
+    "address": "270 Forest Ave., Palo Alto, CA 94301",
+    "lat": 37.4438796,
+    "lng": -122.1592083
+  },
+  {
+    "system_id": "paloalto",
+    "system": "Palo Alto City Library",
+    "branch": "Mitchell Park Library",
+    "address": "3700 Middlefield Rd, Palo Alto, CA 94303",
+    "lat": 37.4222837,
+    "lng": -122.115376
+  },
+  {
+    "system_id": "paloalto",
+    "system": "Palo Alto City Library",
+    "branch": "Rinconada Library",
+    "address": "1213 Newell Rd., Palo Alto, CA 94303",
+    "lat": 37.4449758,
+    "lng": -122.1390735
+  },
+  {
+    "system_id": "sccl",
+    "system": "Santa Clara County Library District",
+    "branch": "Bookmobile",
+    "address": ", ,",
+    "lat": 39.7837304,
+    "lng": -100.445882
+  },
+  {
+    "system_id": "sccl",
+    "system": "Santa Clara County Library District",
+    "branch": "Campbell Library",
+    "address": "77 Harrison Ave., Campbell, CA 95008",
+    "lat": 37.2882126,
+    "lng": -121.9432313
+  },
+  {
+    "system_id": "sccl",
+    "system": "Santa Clara County Library District",
+    "branch": "Cupertino Library",
+    "address": "10800 Torre Avenue, Cupertino, CA 95014",
+    "lat": 37.3178237,
+    "lng": -122.0289235
+  },
+  {
+    "system_id": "sccl",
+    "system": "Santa Clara County Library District",
+    "branch": "Los Altos Library",
+    "address": "13 S. San Antonio Road, Los Altos, CA 94022",
+    "lat": 37.3808665,
+    "lng": -122.1133137
+  },
+  {
+    "system_id": "sccl",
+    "system": "Santa Clara County Library District",
+    "branch": "Milpitas Library",
+    "address": "160 North Main Street, Milpitas, CA 95035",
+    "lat": 37.4324266,
+    "lng": -121.9070434
+  },
+  {
+    "system_id": "sccl",
+    "system": "Santa Clara County Library District",
+    "branch": "Morgan Hill Library",
+    "address": "660 West Main Ave., Morgan Hill, CA 95037",
+    "lat": 37.1244091,
+    "lng": -121.6628141
+  },
+  {
+    "system_id": "sccl",
+    "system": "Santa Clara County Library District",
+    "branch": "Saratoga Library",
+    "address": "13650 Saratoga Avenue, Saratoga, CA 95070",
+    "lat": 37.2700537,
+    "lng": -122.0152172
+  },
+  {
+    "system_id": "sccl",
+    "system": "Santa Clara County Library District",
+    "branch": "Services & Support Center",
+    "address": "1370 Dell Ave., Campbell, CA 95008",
+    "lat": 37.2661203,
+    "lng": -121.9537489
+  },
+  {
+    "system_id": "sccl",
+    "system": "Santa Clara County Library District",
+    "branch": "Woodland Branch Library",
+    "address": "1975 Grant Road, Los Altos, CA 94024",
+    "lat": 37.3442773,
+    "lng": -122.0754769
+  },
+  {
+    "system_id": "smcl",
+    "system": "San Mateo County Libraries",
+    "branch": "Atherton",
+    "address": "2 Dinkelspiel Station Lane, Atherton, CA 94027",
+    "lat": 37.462884,
+    "lng": -122.196071
+  },
+  {
+    "system_id": "smcl",
+    "system": "San Mateo County Libraries",
+    "branch": "Belmont",
+    "address": "1110 Alameda de las Pulgas, Belmont, CA 94002",
+    "lat": 37.5096045,
+    "lng": -122.2932517
+  },
+  {
+    "system_id": "smcl",
+    "system": "San Mateo County Libraries",
+    "branch": "Brisbane",
+    "address": "163 Visitacion Avenue, Brisbane, CA 94005",
+    "lat": 37.6831877,
+    "lng": -122.4027812
+  },
+  {
+    "system_id": "smcl",
+    "system": "San Mateo County Libraries",
+    "branch": "East Palo Alto",
+    "address": "2415 University Avenue, East Palo Alto, CA 94303",
+    "lat": 37.4723893,
+    "lng": -122.1401211
+  },
+  {
+    "system_id": "smcl",
+    "system": "San Mateo County Libraries",
+    "branch": "Foster City",
+    "address": "1000 East Hillsdale Boulevard, Foster City, CA 94404",
+    "lat": 37.558666,
+    "lng": -122.27122
+  },
+  {
+    "system_id": "smcl",
+    "system": "San Mateo County Libraries",
+    "branch": "Half Moon Bay",
+    "address": "620 Correas Street, Half Moon Bay, CA 94019",
+    "lat": 37.4614659,
+    "lng": -122.4309522
+  },
+  {
+    "system_id": "smcl",
+    "system": "San Mateo County Libraries",
+    "branch": "Millbrae",
+    "address": "1 Library Avenue, Millbrae, CA 94030",
+    "lat": 37.6023017,
+    "lng": -122.3969883
+  },
+  {
+    "system_id": "smcl",
+    "system": "San Mateo County Libraries",
+    "branch": "Pacifica Sanchez",
+    "address": "1111 Terra Nova Boulevard, Pacifica, CA 94044",
+    "lat": 37.5861877,
+    "lng": -122.4770285
+  },
+  {
+    "system_id": "smcl",
+    "system": "San Mateo County Libraries",
+    "branch": "Pacifica Sharp Park",
+    "address": "104 Hilton Way, Pacifica, CA 94044",
+    "lat": 37.632176,
+    "lng": -122.4919492
+  },
+  {
+    "system_id": "sunnyvale",
+    "system": "Sunnyvale Public Library",
+    "branch": "Sunnyvale Public Library",
+    "address": "665 W Olive Ave, Sunnyvale, CA 94086",
+    "lat": 37.3719447,
+    "lng": -122.0391018
+  },
+  {
+    "system_id": "sjpl",
+    "system": "San Jose Public Library",
+    "branch": "Almaden",
+    "address": "6445 Camden Ave., San Jose, CA 95120",
+    "lat": 37.2214644,
+    "lng": -121.8691377
+  },
+  {
+    "system_id": "sjpl",
+    "system": "San Jose Public Library",
+    "branch": "Pearl Avenue",
+    "address": "4270 Pearl Ave., San Jose, CA 95136",
+    "lat": 37.2677995,
+    "lng": -121.8664471
+  },
+  {
+    "system_id": "sjpl",
+    "system": "San Jose Public Library",
+    "branch": "Vineland",
+    "address": "1450 Blossom Hill Rd, San Jose, CA 95118",
+    "lat": 37.24027,
+    "lng": -121.8921881
+  },
+  {
+    "system_id": "sjpl",
+    "system": "San Jose Public Library",
+    "branch": "Village Square",
+    "address": "4001 Evergreen Village Square, San Jose, CA 95135",
+    "lat": 37.3134183,
+    "lng": -121.7744198
+  },
+  {
+    "system_id": "sjpl",
+    "system": "San Jose Public Library",
+    "branch": "Mt. Pleasant",
+    "address": "3411 Rocky Mountain Dr, San Jose, CA 95127",
+    "lat": 37.352429,
+    "lng": -121.8018853
+  },
+  {
+    "system_id": "sjpl",
+    "system": "San Jose Public Library",
+    "branch": "Berryessa",
+    "address": "3355 Noble Avenue, San Jose, CA 95132",
+    "lat": 37.3940641,
+    "lng": -121.8409587
+  },
+  {
+    "system_id": "sjpl",
+    "system": "San Jose Public Library",
+    "branch": "Calabazas",
+    "address": "1230 S Blaney Ave, San Jose, CA 95129",
+    "lat": 37.3026251,
+    "lng": -122.0234348
+  },
+  {
+    "system_id": "sjpl",
+    "system": "San Jose Public Library",
+    "branch": "Rose Garden",
+    "address": "1580 Naglee Ave., San Jose, CA 95126",
+    "lat": 37.3318621,
+    "lng": -121.9262338
+  },
+  {
+    "system_id": "sjpl",
+    "system": "San Jose Public Library",
+    "branch": "West Valley",
+    "address": "1243 San Tomas Aquino Rd., San Jose, CA 95117",
+    "lat": 37.3023359,
+    "lng": -121.9793537
+  },
+  {
+    "system_id": "sjpl",
+    "system": "San Jose Public Library",
+    "branch": "Willow Glen",
+    "address": "1157 Minnesota Ave, San Jose, CA 95125",
+    "lat": 37.3029995,
+    "lng": -121.9000848
+  },
+  {
+    "system_id": "sfpl",
+    "system": "San Francisco Public Library",
+    "branch": "ANZA",
+    "address": "550 37th Avenue, San Francisco, California 94121",
+    "lat": 37.7785245,
+    "lng": -122.4971772
+  },
+  {
+    "system_id": "sfpl",
+    "system": "San Francisco Public Library",
+    "branch": "BAYVIEW",
+    "address": "5075 3rd Street, San Francisco, California 94124",
+    "lat": 37.7325486,
+    "lng": -122.3911444
+  },
+  {
+    "system_id": "sfpl",
+    "system": "San Francisco Public Library",
+    "branch": "BERNAL HEIGHTS",
+    "address": "500 Cortland Avenue, San Francisco, California 94110",
+    "lat": 37.7388547,
+    "lng": -122.4161465
+  },
+  {
+    "system_id": "sfpl",
+    "system": "San Francisco Public Library",
+    "branch": "Bookmobiles / Mobile Outreach",
+    "address": "Mobile Outreach Services, San Francisco, California 94103",
+    "lat": 37.7497875,
+    "lng": -122.412559
+  },
+  {
+    "system_id": "sfpl",
+    "system": "San Francisco Public Library",
+    "branch": "Chinatown",
+    "address": "1135 Powell Street, San Francisco, California 94108",
+    "lat": 37.7952217,
+    "lng": -122.4102159
+  },
+  {
+    "system_id": "sfpl",
+    "system": "San Francisco Public Library",
+    "branch": "Eureka Valley",
+    "address": "1 Jose Sarria Court, San Francisco, California 94114",
+    "lat": 37.7640578,
+    "lng": -122.4319063
+  },
+  {
+    "system_id": "sfpl",
+    "system": "San Francisco Public Library",
+    "branch": "Golden Gate Valley",
+    "address": "1801 Green Street, San Francisco, California 94123",
+    "lat": 37.7967946,
+    "lng": -122.42901
+  },
+  {
+    "system_id": "sfpl",
+    "system": "San Francisco Public Library",
+    "branch": "Main Library",
+    "address": "100 Larkin Street, San Francisco, California 94102",
+    "lat": 37.7791882,
+    "lng": -122.4157831
+  },
+  {
+    "system_id": "sfpl",
+    "system": "San Francisco Public Library",
+    "branch": "MARINA",
+    "address": "1890 Chestnut Street, San Francisco, California 94123",
+    "lat": 37.8014046,
+    "lng": -122.4341905
+  },
+  {
+    "system_id": "aclibrary",
+    "system": "Alameda County Library",
+    "branch": "Albany",
+    "address": "1247 Marin Ave, Albany, CA 94706",
+    "lat": 37.887465,
+    "lng": -122.2932388
+  },
+  {
+    "system_id": "aclibrary",
+    "system": "Alameda County Library",
+    "branch": "Castro Valley",
+    "address": "3600 Norbridge Ave, Castro Valley, CA 94546",
+    "lat": 37.6929694,
+    "lng": -122.0710301
+  },
+  {
+    "system_id": "aclibrary",
+    "system": "Alameda County Library",
+    "branch": "Centerville",
+    "address": "3801 Nicolet Ave, Fremont, CA 94536",
+    "lat": 37.567793,
+    "lng": -122.021429
+  },
+  {
+    "system_id": "aclibrary",
+    "system": "Alameda County Library",
+    "branch": "Dublin",
+    "address": "200 Civic Plaza, Dublin, CA 94568",
+    "lat": 37.7028672,
+    "lng": -121.9188864
+  },
+  {
+    "system_id": "aclibrary",
+    "system": "Alameda County Library",
+    "branch": "Fremont",
+    "address": "2400 Stevenson Blvd, Fremont, CA 94538",
+    "lat": 37.5514469,
+    "lng": -121.9722563
+  },
+  {
+    "system_id": "aclibrary",
+    "system": "Alameda County Library",
+    "branch": "Newark",
+    "address": "37055 Newark Blvd., Newark, CA 94560",
+    "lat": 37.5364275,
+    "lng": -122.0300317
+  },
+  {
+    "system_id": "aclibrary",
+    "system": "Alameda County Library",
+    "branch": "Niles",
+    "address": "150 I Street, Fremont, CA 94536",
+    "lat": 37.5760688,
+    "lng": -121.9781485
+  },
+  {
+    "system_id": "aclibrary",
+    "system": "Alameda County Library",
+    "branch": "San Lorenzo",
+    "address": "395 Paseo Grande, San Lorenzo, CA 94580",
+    "lat": 37.6809197,
+    "lng": -122.126179
+  },
+  {
+    "system_id": "aclibrary",
+    "system": "Alameda County Library",
+    "branch": "Union City",
+    "address": "34007 Alvarado-Niles Road, Union City, CA 94587",
+    "lat": 37.5880722,
+    "lng": -122.0272132
+  },
+  {
+    "system_id": "ccclib",
+    "system": "Contra Costa County Library",
+    "branch": "Antioch",
+    "address": "501 W. 18th Street, Antioch, CA 94509",
+    "lat": 38.0047213,
+    "lng": -121.8125735
+  },
+  {
+    "system_id": "ccclib",
+    "system": "Contra Costa County Library",
+    "branch": "Bay Point",
+    "address": "205 Pacifica Avenue, Bay Point, CA 94565",
+    "lat": 38.0339381,
+    "lng": -121.9612927
+  },
+  {
+    "system_id": "ccclib",
+    "system": "Contra Costa County Library",
+    "branch": "Brentwood",
+    "address": "104 Oak Street, Brentwood, California 94513",
+    "lat": 37.9336105,
+    "lng": -121.6926364
+  },
+  {
+    "system_id": "ccclib",
+    "system": "Contra Costa County Library",
+    "branch": "Clayton",
+    "address": "6125 Clayton Road, Clayton, CA 94517",
+    "lat": 37.9425406,
+    "lng": -121.9384277
+  },
+  {
+    "system_id": "ccclib",
+    "system": "Contra Costa County Library",
+    "branch": "Danville",
+    "address": "400 Front Street, Danville, CA 94526",
+    "lat": 37.8208819,
+    "lng": -121.9955667
+  },
+  {
+    "system_id": "ccclib",
+    "system": "Contra Costa County Library",
+    "branch": "El Cerrito",
+    "address": "6510 Stockton Avenue, El Cerrito, CA 94530",
+    "lat": 37.9083736,
+    "lng": -122.3040308
+  },
+  {
+    "system_id": "ccclib",
+    "system": "Contra Costa County Library",
+    "branch": "Lafayette",
+    "address": "3491 Mt. Diablo Boulevard, Lafayette, CA 94549",
+    "lat": 37.8919426,
+    "lng": -122.1159305
+  },
+  {
+    "system_id": "ccclib",
+    "system": "Contra Costa County Library",
+    "branch": "Hercules",
+    "address": "109 Civic Drive, Hercules, CA 94547",
+    "lat": 38.0095851,
+    "lng": -122.2651186
+  },
+  {
+    "system_id": "ccclib",
+    "system": "Contra Costa County Library",
+    "branch": "Dougherty Station",
+    "address": "17017 Bollinger Canyon Road, San Ramon, CA 94582",
+    "lat": 37.7539345,
+    "lng": -121.9098029
+  },
+  {
+    "system_id": "menlopark",
+    "system": "Menlo Park Library",
+    "branch": "Menlo Park Main Library",
+    "address": "800 Alma St, Menlo Park, CA 94301",
+    "lat": 37.4531439,
+    "lng": -122.1789573
+  },
+  {
+    "system_id": "menlopark",
+    "system": "Menlo Park Library",
+    "branch": "Belle Haven Library",
+    "address": "100 Terminal Ave, Menlo Park, CA 94025",
+    "lat": 37.4783161,
+    "lng": -122.1674571
+  },
+  {
+    "system_id": "hayward",
+    "system": "Hayward Public Library",
+    "branch": "Hayward Main (Downtown) Library",
+    "address": "888 C St, Hayward, CA 94541",
+    "lat": 37.6709927,
+    "lng": -122.0832893
+  },
+  {
+    "system_id": "hayward",
+    "system": "Hayward Public Library",
+    "branch": "Weekes Branch Library",
+    "address": "27300 Patrick Ave, Hayward, CA 94544",
+    "lat": 37.6333351,
+    "lng": -122.0790047
+  }
+]

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BiblioBots — Bay Area library finders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#eceee7; --paper-2:#f4f5f0; --ink:#181d15; --ink-soft:#4a5142;
+    --pine:#1e4132; --pine-2:#2a5a44; --brass:#b0803a; --brass-ink:#7d581f;
+    --out:#a24a3c; --line:#d3d5cc;
+    --shadow:0 1px 0 rgba(24,29,21,.04), 0 8px 24px -18px rgba(24,29,21,.5);
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink);
+    font-family:Inter,system-ui,sans-serif; font-size:15px; line-height:1.5;
+    background-image:radial-gradient(rgba(24,29,21,.025) 1px, transparent 1px); background-size:22px 22px}
+  .wrap{max-width:960px; margin:0 auto; padding:0 20px 80px}
+  header{padding:46px 0 22px; border-bottom:2px solid var(--ink)}
+  .brand{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:40px; letter-spacing:-.02em; line-height:1}
+  .brand em{font-style:normal; color:var(--pine)}
+  .tag{font-family:"Space Mono",monospace; font-size:12px; color:var(--ink-soft); margin-top:8px}
+  .sub{margin:12px 0 0; color:var(--ink-soft); max-width:60ch}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:30px}
+  a.card{display:block; text-decoration:none; color:inherit; background:var(--paper-2); border:1px solid var(--line);
+    border-radius:12px; padding:22px; box-shadow:var(--shadow); transition:transform .12s, border-color .12s}
+  a.card:hover{transform:translateY(-2px); border-color:var(--pine)}
+  a.card:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
+  .kind{font-family:"Space Mono",monospace; font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:var(--brass-ink)}
+  .name{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:28px; margin:6px 0 6px}
+  .card p{margin:0; color:var(--ink-soft); font-size:14px}
+  .notes{margin-top:34px; display:grid; gap:12px}
+  .note{background:var(--paper-2); border:1px solid var(--line); border-radius:10px; padding:14px 16px; font-size:14px; color:var(--ink-soft)}
+  .note b{color:var(--ink)}
+  .note form{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+  .note input{flex:1; min-width:200px; padding:9px 12px; border:1px solid var(--line); border-radius:8px; font:inherit}
+  .note button{padding:9px 16px; border:none; border-radius:8px; background:var(--pine); color:#fff; font:inherit; cursor:pointer}
+  .note a{color:var(--pine)}
+  footer{margin-top:40px; font-family:"Space Mono",monospace; font-size:11.5px; color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">BiblioBots<em>.</em></div>
+    <div class="tag">// bay area library finders</div>
+    <p class="sub">Search every Bay Area BiblioCommons library at once for books, movies on disc, and video games, with how many copies are on the shelf and how far you'd drive.</p>
+  </header>
+
+  <div class="cards">
+    <a class="card" href="/books/"><div class="kind">Books</div><div class="name">Shelf</div>
+      <p>Find a book across library systems, with copies, holds and driving distance.</p></a>
+    <a class="card" href="/movies/"><div class="kind">Movies on disc</div><div class="name">Rewind</div>
+      <p>DVD, Blu-ray and 4K: search, new arrivals, what's on the shelf now, and a watchlist.</p></a>
+    <a class="card" href="/games/"><div class="kind">Video games</div><div class="name">Game Finder</div>
+      <p>Look up a game across consoles and see which nearby library has it in.</p></a>
+  </div>
+
+  <div class="notes">
+    <div class="note" id="arrivals" hidden></div>
+    <div class="note" id="keynote" hidden>
+      <b>Optional: movie ratings.</b> Rewind shows posters and summaries on its own. To also see the
+      rating, runtime, cast and IMDb / Rotten Tomatoes scores, get a free key from
+      <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">omdbapi.com</a>
+      (it arrives by email) and paste it here.
+      <form id="keyform"><input id="key" placeholder="Your OMDb key" autocomplete="off" aria-label="OMDb key"><button>Save</button></form>
+    </div>
+  </div>
+
+  <footer>Runs on your own computer. Close the Bibliobot window to quit.</footer>
+</div>
+<script>
+async function refresh(){
+  let s = {};
+  try { s = await (await fetch("/api/status")).json(); } catch(e) { return; }
+  document.getElementById("keynote").hidden = !!s.has_movie_key;
+  const a = document.getElementById("arrivals");
+  if (s.arrivals_state === "checking" && !s.arrivals_seeded) {
+    a.hidden = false;
+    a.innerHTML = "<b>Gathering new movie arrivals.</b> The first time, this takes a few minutes. Searching works right away.";
+    setTimeout(refresh, 15000);
+  } else if (s.arrivals_state === "failed") {
+    a.hidden = false;
+    a.innerHTML = "<b>Couldn't check for new movie arrivals.</b> Searching still works. It will try again tomorrow.";
+  } else {
+    a.hidden = true;
+  }
+}
+document.getElementById("keyform").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const key = document.getElementById("key").value.trim();
+  if (!key) return;
+  const r = await fetch("/api/movie-key", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({key})});
+  if (r.ok) refresh();
+});
+refresh();
+</script>
+</body>
+</html>

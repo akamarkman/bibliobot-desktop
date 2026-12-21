@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelf — Bay Area library search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#eceee7; --paper-2:#f4f5f0; --ink:#181d15; --ink-soft:#4a5142;
+    --pine:#1e4132; --pine-2:#2a5a44; --brass:#b0803a; --brass-ink:#7d581f;
+    --avail:#2f7a4f; --out:#a24a3c; --hold:#b3812a; --line:#d3d5cc;
+    --shadow:0 1px 0 rgba(24,29,21,.04), 0 8px 24px -18px rgba(24,29,21,.5);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:Inter,system-ui,sans-serif; font-size:15px; line-height:1.5;
+    background-image:radial-gradient(rgba(24,29,21,.025) 1px, transparent 1px);
+    background-size:22px 22px;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:0 20px 80px}
+  header.mast{padding:38px 0 22px; border-bottom:2px solid var(--ink)}
+  .brandline{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap}
+  .brand{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:34px; letter-spacing:-.02em; line-height:1}
+  .brand em{font-style:normal; color:var(--pine)}
+  .tag{font-family:"Space Mono",monospace; font-size:12px; color:var(--ink-soft); letter-spacing:.02em}
+  .sub{margin:10px 0 0; color:var(--ink-soft); max-width:54ch}
+
+  .console{
+    margin-top:22px; background:var(--paper-2); border:1px solid var(--line);
+    border-radius:12px; padding:16px; box-shadow:var(--shadow);
+    display:grid; grid-template-columns:1fr 150px auto; gap:12px; align-items:end;
+  }
+  .field label{display:block; font-family:"Space Mono",monospace; font-size:11px;
+    text-transform:uppercase; letter-spacing:.12em; color:var(--brass-ink); margin:0 0 6px 2px}
+  .field input{width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:#fff; font:inherit; color:var(--ink)}
+  .field input:focus-visible{outline:2px solid var(--pine); outline-offset:1px; border-color:var(--pine)}
+  .go{padding:12px 22px; border:none; border-radius:8px; background:var(--pine); color:#fff;
+    font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:15px; cursor:pointer; transition:background .15s}
+  .go:hover{background:var(--pine-2)}
+  .go:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
+  .go[disabled]{opacity:.6; cursor:progress}
+  .toolrow{display:flex; align-items:center; gap:16px; margin-top:12px; flex-wrap:wrap}
+  .toggle{display:inline-flex; align-items:center; gap:9px; cursor:pointer; user-select:none; font-size:13.5px; color:var(--ink-soft)}
+  .switch{width:38px; height:22px; border-radius:99px; background:#b9bcb0; position:relative; transition:background .15s; flex:none}
+  .switch::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .15s; box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .toggle input{position:absolute; opacity:0; width:0; height:0}
+  .toggle input:checked+.switch{background:var(--pine)}
+  .toggle input:checked+.switch::after{transform:translateX(16px)}
+  .toggle input:focus-visible+.switch{outline:2px solid var(--brass); outline-offset:2px}
+  .hint{font-family:"Space Mono",monospace; font-size:11.5px; color:var(--ink-soft)}
+
+  .status{margin:28px 2px; font-family:"Space Mono",monospace; font-size:13px; color:var(--ink-soft)}
+  .status.err{color:var(--out)}
+
+  .book{display:flex; gap:18px; align-items:flex-start; margin:34px 0 8px}
+  .book .cover{width:64px; height:96px; border-radius:3px; object-fit:cover; box-shadow:var(--shadow); background:var(--pine); flex:none}
+  .book h2{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:24px; margin:2px 0 3px; letter-spacing:-.01em}
+  .book .byline{color:var(--ink-soft); font-size:14.5px}
+  .book .count{margin-top:9px; font-family:"Space Mono",monospace; font-size:12px; color:var(--pine); font-weight:700}
+  .book .count b{color:var(--ink)}
+  .book .edition{margin-top:7px; font-size:12px; color:var(--brass-ink); max-width:60ch; border-left:2px solid var(--brass); padding-left:9px}
+
+  .results{margin-top:14px; border-top:1px solid var(--line)}
+  .row{display:grid; grid-template-columns:92px 1fr auto; gap:18px; align-items:center; padding:16px 6px; border-bottom:1px solid var(--line)}
+  .row:hover{background:var(--paper-2)}
+  .dist{font-family:"Space Mono",monospace; text-align:right; line-height:1.15}
+  .dist .mi{font-size:20px; font-weight:700; color:var(--ink)}
+  .dist .mi small{font-size:12px; font-weight:400}
+  .dist .min{font-size:12px; color:var(--brass-ink); display:block; margin-top:2px}
+  .dist .nodist{font-size:11px; color:var(--ink-soft)}
+  .who .sys{font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:16px}
+  .who .branch{font-size:13px; color:var(--ink-soft); margin-top:1px}
+  .who .branch::before{content:"nearest · "; color:var(--brass-ink); font-family:"Space Mono",monospace; font-size:11px}
+  .who .chips{margin-top:6px; display:flex; gap:6px; flex-wrap:wrap}
+  .chip{font-family:"Space Mono",monospace; font-size:11px; color:var(--ink-soft); border:1px solid var(--line); border-radius:5px; padding:2px 7px; background:#fff}
+  .stat{text-align:right; min-width:150px}
+  .stamp{display:inline-block; font-family:"Space Mono",monospace; font-size:12px; font-weight:700; padding:5px 9px; border-radius:6px; border:1.5px solid; letter-spacing:.01em}
+  .stamp.ok{color:var(--avail); border-color:var(--avail); background:rgba(47,122,79,.08)}
+  .stamp.no{color:var(--out); border-color:var(--out); background:rgba(162,74,60,.07)}
+  .stamp.own{color:var(--brass-ink); border-color:var(--brass); background:rgba(176,128,58,.08)}
+  .digital{display:block; margin-top:6px; font-size:11.5px; color:var(--ink-soft)}
+  .digital .dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; vertical-align:1px}
+  .dot.g{background:var(--avail)} .dot.a{background:var(--hold)}
+  .stat a{display:inline-block; margin-top:8px; font-size:12.5px; color:var(--pine); text-decoration:none; border-bottom:1px solid var(--brass)}
+  .stat a:hover{color:var(--brass-ink)}
+  .stat a:focus-visible{outline:2px solid var(--pine); outline-offset:2px}
+
+  /* Home-screen browse shelf: a horizontal rail of jackets you can scroll and tap. */
+  .shelf{margin-top:34px}
+  .shelf[hidden]{display:none}
+  .shelf-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 2px 12px}
+  .shelf-title{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:18px; letter-spacing:-.01em}
+  .shelf-title em{font-style:normal; color:var(--pine)}
+  .shelf-note{font-family:"Space Mono",monospace; font-size:11px; color:var(--ink-soft)}
+  .rail-scroll{display:flex; gap:16px; overflow-x:auto; padding:6px 2px 16px; scroll-snap-type:x proximity; scrollbar-width:thin}
+  .rail-scroll::-webkit-scrollbar{height:8px}
+  .rail-scroll::-webkit-scrollbar-thumb{background:#c7cabe; border-radius:8px}
+  .jacket{flex:none; width:118px; scroll-snap-align:start; cursor:pointer; border:none; background:none; padding:0; text-align:left; font:inherit; color:inherit}
+  .jacket .art{width:118px; height:178px; border-radius:4px; object-fit:cover; display:block;
+    box-shadow:var(--shadow); background:var(--pine); border:1px solid rgba(24,29,21,.12); transition:transform .14s, box-shadow .14s}
+  .jacket:hover .art{transform:translateY(-4px); box-shadow:0 14px 26px -14px rgba(24,29,21,.6)}
+  .jacket:focus-visible{outline:none}
+  .jacket:focus-visible .art{outline:2px solid var(--pine); outline-offset:2px}
+  .jacket .jt{margin-top:8px; font-size:12.5px; font-weight:600; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .jacket .ja{font-size:11.5px; color:var(--ink-soft); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  footer{margin-top:28px; font-family:"Space Mono",monospace; font-size:11px; color:var(--ink-soft); line-height:1.7}
+
+  @media (max-width:640px){
+    .console{grid-template-columns:1fr 1fr}
+    .console .go{grid-column:1 / -1}
+    .row{grid-template-columns:70px 1fr; row-gap:10px}
+    .stat{grid-column:1 / -1; text-align:left}
+  }
+  @keyframes zipshake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+  .field input.nudge{animation:zipshake .4s ease; border-color:var(--out); outline:2px solid var(--out); outline-offset:1px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav style="display:flex; align-items:center; gap:10px; padding:14px 0 0; font-family:'Space Mono',monospace; font-size:12px">
+    <a href="/" style="color:var(--ink-soft); text-decoration:none; border-bottom:1px solid var(--brass)">&larr; BiblioBots</a>
+    <span style="color:var(--line)">&middot;</span>
+    <a href="https://akamarkman.com/" style="color:var(--ink-soft); text-decoration:none; border-bottom:1px solid var(--brass)">akamarkman.com</a>
+  </nav>
+  <header class="mast">
+    <div class="brandline">
+      <div class="brand">Shelf<em>.</em></div>
+      <div class="tag">// bay area library search</div>
+    </div>
+    <p class="sub">One search across every Bay Area library on BiblioCommons. See who has the book, how far the nearest branch is, and how many copies are on the shelf right now.</p>
+
+    <form class="console" id="form">
+      <div class="field">
+        <label for="q">Book title or ISBN</label>
+        <input id="q" name="q" autocomplete="off" placeholder="Title, or ISBN like 9780393356687" required>
+      </div>
+      <div class="field">
+        <label for="zip">Your ZIP</label>
+        <input id="zip" name="zip" inputmode="numeric" pattern="[0-9]{5}" autocomplete="off" placeholder="e.g. 94301">
+      </div>
+      <button class="go" id="go" type="submit">Search</button>
+    </form>
+    <div class="toolrow">
+      <label class="toggle">
+        <input type="checkbox" id="copies">
+        <span class="switch"></span>
+        Show copy counts &amp; availability
+      </label>
+      <span class="hint">ZIP remembered on this device · copy counts make the search slower</span>
+    </div>
+  </header>
+
+  <section id="shelf" class="shelf" hidden>
+    <div class="shelf-head">
+      <div class="shelf-title">Trending this week<em>.</em></div>
+      <div class="shelf-note">tap a jacket to search it &middot; scroll for more &rarr;</div>
+    </div>
+    <div class="rail-scroll" id="rail"></div>
+  </section>
+
+  <div id="status" class="status" hidden></div>
+  <div id="book"></div>
+  <div id="results" class="results" hidden></div>
+  <footer id="foot" hidden>
+    Data from each library's public BiblioCommons catalog · driving estimates via OpenStreetMap routing.<br>
+    Menlo Park &amp; San Mateo County share one catalog, so their copy counts match.
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const ZIP_KEY = "shelf_zip";
+
+// Prefill ZIP remembered on this device.
+$("zip").value = localStorage.getItem(ZIP_KEY) || "";
+
+function setStatus(msg, isErr){
+  const s = $("status");
+  if(!msg){ s.hidden = true; return; }
+  s.hidden = false; s.textContent = msg;
+  s.classList.toggle("err", !!isErr);
+}
+
+function esc(t){ const d=document.createElement("div"); d.textContent = t==null?"":t; return d.innerHTML; }
+
+function nudgeZip(){
+  const z=$("zip");
+  setStatus("Enter your ZIP first — that's how we sort libraries by how close they are.", false);
+  z.classList.remove("nudge"); void z.offsetWidth; z.classList.add("nudge");
+  z.focus();
+}
+
+function distCell(h){
+  if(h.drive_miles==null || h.drive_minutes==null){
+    return `<div class="dist"><span class="nodist">distance<br>unavailable</span></div>`;
+  }
+  return `<div class="dist"><span class="mi">${h.drive_miles}<small> mi</small></span><span class="min">~${h.drive_minutes} min</span></div>`;
+}
+
+function statCell(h, wantCopies){
+  const link = `<a class="catalog-link" href="${esc(h.record_url)}" rel="noopener">Open in catalog →</a>`;
+  if(!wantCopies){
+    const chips = (h.formats||[]).map(f=>`<span class="chip">${esc(f)}</span>`).join("");
+    return `<div class="stat"><span class="stamp own">in collection</span>${link}</div>`;
+  }
+  let stamp;
+  if(h.copies_total){
+    const cls = h.copies_available>0 ? "ok" : "no";
+    const tail = h.copies_available>0 ? "available" : "checked out";
+    stamp = `<span class="stamp ${cls}">${h.copies_available} of ${h.copies_total} ${tail}</span>`;
+  } else {
+    stamp = `<span class="stamp own">digital only</span>`;
+  }
+  let digital = "";
+  if(h.physical_holds){ digital += `${h.physical_holds} on hold · `; }
+  if(h.digital_status==="available"){ digital += `<span class="dot g"></span>eBook available now`; }
+  else if(h.digital_status){ digital += `<span class="dot a"></span>eBook · ${esc(h.digital_status)}`; }
+  const digLine = digital ? `<span class="digital">${digital}</span>` : "";
+  return `<div class="stat">${stamp}${digLine}${link}</div>`;
+}
+
+function render(data){
+  const wantCopies = data.want_copies;
+  const book = data.book;
+  const bookEl = $("book"), resEl = $("results"), footEl = $("foot");
+  if(!book){
+    bookEl.innerHTML = "";
+    resEl.hidden = true; footEl.hidden = true;
+    setStatus(data.is_isbn
+      ? "No Bay Area library on BiblioCommons has that exact ISBN. Try searching by title to find other editions."
+      : "No Bay Area library on BiblioCommons has that title. Try a different spelling or add the author.");
+    return;
+  }
+  setStatus("");
+  const cover = book.cover_url ? `<img class="cover" alt="" src="${esc(book.cover_url)}">` : `<div class="cover"></div>`;
+  const isbnNote = data.is_isbn ? `<div class="edition">Exact edition matched by ISBN — libraries holding a different edition won't appear. Search by title to see all editions.</div>` : "";
+  bookEl.innerHTML = `<section class="book">${cover}<div>
+      <h2>${esc(book.title)}</h2>
+      <div class="byline">${esc(book.author||"")}</div>
+      <div class="count"><b>${book.system_count}</b> of 10 Bay Area libraries have it${data.distances_available?" — sorted by drive time":""}</div>
+      ${isbnNote}
+    </div></section>`;
+  resEl.innerHTML = data.holdings.map(h=>`
+    <div class="row">
+      ${distCell(h)}
+      <div class="who"><div class="sys">${esc(h.system)}</div>${h.branch?`<div class="branch">${esc(h.branch)}</div>`:""}</div>
+      ${statCell(h, wantCopies)}
+    </div>`).join("");
+  resEl.hidden = false; footEl.hidden = false;
+}
+
+// This environment has no browser to hand the link to, and the catalog blocks
+// being embedded, so surface the link for the user to open wherever they browse:
+// copy it (best-effort) and show it selectably instead of erroring.
+$("results").addEventListener("click", (e)=>{
+  const a = e.target.closest("a.catalog-link");
+  if(!a){ return; }
+  e.preventDefault();
+  const url = a.getAttribute("href");
+  try{ if(navigator.clipboard){ navigator.clipboard.writeText(url); } }catch(err){}
+  setStatus("Catalog link copied — open it in your browser: " + url, false);
+});
+
+// Home-screen browse shelf: load the curated jackets and let a tap run a search.
+function searchFor(title){
+  $("q").value = title;
+  $("form").requestSubmit();
+}
+
+async function loadShelf(){
+  try{
+    const resp = await fetch("api/browse");
+    if(!resp.ok){ return; }
+    const data = await resp.json();
+    const books = (data && data.books) || [];
+    if(!books.length){ return; }
+    $("rail").innerHTML = books.map(b=>`
+      <button type="button" class="jacket" data-title="${esc(b.title)}" title="Search &ldquo;${esc(b.title)}&rdquo;">
+        <img class="art" alt="${esc(b.title)}" loading="lazy" src="${esc(b.cover_url)}">
+        <div class="jt">${esc(b.title)}</div>
+        <div class="ja">${esc(b.author||"")}</div>
+      </button>`).join("");
+    $("rail").addEventListener("click", (e)=>{
+      const jacket = e.target.closest(".jacket");
+      if(!jacket){ return; }
+      searchFor(jacket.getAttribute("data-title"));
+    });
+    $("shelf").hidden = false;
+  }catch(err){}
+}
+loadShelf();
+
+$("form").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const title = $("q").value.trim();
+  const zip = $("zip").value.trim();
+  const wantCopies = $("copies").checked;
+  if(!title){ return; }
+  if(!zip){ nudgeZip(); return; }
+  localStorage.setItem(ZIP_KEY, zip);
+  $("shelf").hidden = true;  // Leave the home screen once a real search starts.
+
+  $("go").disabled = true; $("go").textContent = "Searching…";
+  $("book").innerHTML = ""; $("results").hidden = true; $("foot").hidden = true;
+  setStatus(wantCopies ? "Searching all 10 libraries and checking copies… this takes a few seconds." : "Searching all 10 Bay Area libraries…");
+
+  try{
+    const params = new URLSearchParams({title, zip, copies: wantCopies?"1":"0"});
+    const resp = await fetch("api/search?"+params.toString());
+    const data = await resp.json();
+    if(!resp.ok){ throw new Error(data.error || "Search failed."); }
+    render(data);
+  }catch(err){
+    setStatus(err.message || "Something went wrong. Try again.", true);
+  }finally{
+    $("go").disabled = false; $("go").textContent = "Search";
+  }
+});
+</script>
+</body>
+</html>

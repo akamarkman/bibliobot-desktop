@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidequest — Bay Area library game hunt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#eceee7; --paper-2:#f4f5f0; --ink:#181d15; --ink-soft:#4a5142;
+    --pine:#1e4132; --pine-2:#2a5a44; --brass:#b0803a; --brass-ink:#7d581f;
+    --avail:#2f7a4f; --out:#a24a3c; --line:#d3d5cc;
+    --ps:#0067c9; --xbox:#107c10; --switch:#e60012;
+    --shadow:0 1px 0 rgba(24,29,21,.04), 0 8px 24px -18px rgba(24,29,21,.5);
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink);
+    font-family:Inter,system-ui,sans-serif; font-size:15px; line-height:1.5;
+    background-image:radial-gradient(rgba(24,29,21,.025) 1px, transparent 1px); background-size:22px 22px}
+  .wrap{max-width:980px; margin:0 auto; padding:0 20px 80px}
+  header.mast{padding:38px 0 20px; border-bottom:2px solid var(--ink)}
+  .brandline{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap}
+  .brand{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:34px; letter-spacing:-.02em; line-height:1}
+  .brand em{font-style:normal; color:var(--pine)}
+  .tag{font-family:"Space Mono",monospace; font-size:12px; color:var(--ink-soft)}
+  .sub{margin:10px 0 0; color:var(--ink-soft); max-width:58ch}
+  .console{margin-top:22px; background:var(--paper-2); border:1px solid var(--line); border-radius:12px;
+    padding:16px; box-shadow:var(--shadow); display:grid; grid-template-columns:1fr 150px auto; gap:12px; align-items:end}
+  .field label{display:block; font-family:"Space Mono",monospace; font-size:11px; text-transform:uppercase;
+    letter-spacing:.12em; color:var(--brass-ink); margin:0 0 6px 2px}
+  .field input{width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:#fff; font:inherit}
+  .field input:focus-visible{outline:2px solid var(--pine); outline-offset:1px; border-color:var(--pine)}
+  .go{padding:12px 22px; border:none; border-radius:8px; background:var(--pine); color:#fff;
+    font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:15px; cursor:pointer; transition:background .15s}
+  .go:hover{background:var(--pine-2)} .go[disabled]{opacity:.6; cursor:progress}
+  .go:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
+  .filters{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; align-items:center}
+  .filters .flabel{font-family:"Space Mono",monospace; font-size:11px; color:var(--ink-soft); margin-right:2px}
+  .fpill{font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:13px; padding:6px 13px; border-radius:99px;
+    border:1.5px solid var(--line); background:#fff; color:var(--ink-soft); cursor:pointer}
+  .fpill.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .fpill.playstation.on{background:var(--ps); border-color:var(--ps)}
+  .fpill.xbox.on{background:var(--xbox); border-color:var(--xbox)}
+  .fpill.nintendo.on{background:var(--switch); border-color:var(--switch)}
+  .fpill:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
+
+  .status{margin:28px 2px; font-family:"Space Mono",monospace; font-size:13px; color:var(--ink-soft)}
+  .status.err{color:var(--out)}
+  .game{display:flex; gap:18px; align-items:flex-start; margin:30px 0 6px}
+  .game h2{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:24px; margin:2px 0 3px}
+  .game .count{margin-top:8px; font-family:"Space Mono",monospace; font-size:12px; color:var(--pine); font-weight:700}
+  .game .count b{color:var(--ink)}
+
+  .results{margin-top:12px; border-top:1px solid var(--line)}
+  .row{display:grid; grid-template-columns:92px 1fr auto; gap:18px; align-items:center; padding:16px 6px; border-bottom:1px solid var(--line)}
+  .row:hover{background:var(--paper-2)}
+  .dist{font-family:"Space Mono",monospace; text-align:right; line-height:1.15}
+  .dist .mi{font-size:20px; font-weight:700} .dist .mi small{font-size:12px; font-weight:400}
+  .dist .min{font-size:12px; color:var(--brass-ink); display:block; margin-top:2px}
+  .dist .nodist{font-size:11px; color:var(--ink-soft)}
+  .who .sys{font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:16px}
+  .who .branch{font-size:13px; color:var(--ink-soft); margin-top:1px}
+  .who .branch::before{content:"nearest · "; color:var(--brass-ink); font-family:"Space Mono",monospace; font-size:11px}
+  .who .cat{display:inline-block; margin-top:8px; font-size:12.5px; color:var(--pine); text-decoration:none; border-bottom:1px solid var(--brass); cursor:pointer}
+  .who .cat:hover{color:var(--brass-ink)}
+  .consoles{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; max-width:380px}
+  .pill{display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:10px; color:#fff;
+    font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:13px; box-shadow:var(--shadow)}
+  .pill .copies{font-family:"Space Mono",monospace; font-size:12px; font-weight:700; background:rgba(255,255,255,.22); padding:1px 7px; border-radius:6px}
+  .pill.ps{background:var(--ps)} .pill.xbox{background:var(--xbox)} .pill.switch{background:var(--switch)}
+  .pill.none{opacity:.45}
+  .pill .dot{width:7px; height:7px; border-radius:50%; background:#fff}
+  .pill.none .dot{background:rgba(255,255,255,.5)}
+  footer{margin-top:26px; font-family:"Space Mono",monospace; font-size:11px; color:var(--ink-soft); line-height:1.7}
+  @media (max-width:660px){ .console{grid-template-columns:1fr 1fr} .console .go{grid-column:1/-1}
+    .row{grid-template-columns:1fr; row-gap:10px} .consoles{justify-content:flex-start} .dist{text-align:left} }
+  @keyframes zipshake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+  .field input.nudge{animation:zipshake .4s ease; border-color:var(--out); outline:2px solid var(--out); outline-offset:1px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav style="display:flex; align-items:center; gap:10px; padding:14px 0 0; font-family:'Space Mono',monospace; font-size:12px">
+    <a href="/" style="color:var(--ink-soft); text-decoration:none; border-bottom:1px solid var(--brass)">&larr; BiblioBots</a>
+    <span style="color:var(--line)">&middot;</span>
+    <a href="https://akamarkman.com/" style="color:var(--ink-soft); text-decoration:none; border-bottom:1px solid var(--brass)">akamarkman.com</a>
+  </nav>
+  <header class="mast">
+    <div class="brandline"><div class="brand">Sidequest<em>.</em></div><div class="tag">// the bay area library game hunt</div></div>
+    <p class="sub">Some games no library will mail you — you have to go get them. Find which Bay Area library actually has that title, on which console, and how far you'll travel to claim it.</p>
+    <form class="console" id="form">
+      <div class="field"><label for="q">Game title</label><input id="q" name="q" autocomplete="off" placeholder="e.g. Hogwarts Legacy" required></div>
+      <div class="field"><label for="zip">Your ZIP</label><input id="zip" name="zip" inputmode="numeric" pattern="[0-9]{5}" autocomplete="off" placeholder="e.g. 94301"></div>
+      <button class="go" id="go" type="submit">Search</button>
+    </form>
+    <div class="filters" id="filters">
+      <span class="flabel">CONSOLE</span>
+      <button class="fpill on" data-family="all" type="button">All</button>
+      <button class="fpill playstation" data-family="playstation" type="button">PlayStation</button>
+      <button class="fpill xbox" data-family="xbox" type="button">Xbox</button>
+      <button class="fpill nintendo" data-family="nintendo" type="button">Switch</button>
+    </div>
+  </header>
+
+  <div id="status" class="status" hidden></div>
+  <div id="game"></div>
+  <div id="results" class="results" hidden></div>
+  <footer id="foot" hidden>
+    Data from each library's public BiblioCommons catalog · driving estimates via OpenStreetMap routing.<br>
+    A dimmed console pill means all copies are checked out. Menlo Park &amp; San Mateo County share one catalog.
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const ZIP_KEY = "sidequest_zip";
+const FAMILY_LABELS = {playstation:"PlayStation", xbox:"Xbox", nintendo:"Switch"};
+let LAST = null;          // last search payload
+let FAMILY = "all";       // active console filter
+
+$("zip").value = localStorage.getItem(ZIP_KEY) || "";
+
+function esc(t){ const d=document.createElement("div"); d.textContent = t==null?"":t; return d.innerHTML; }
+function setStatus(msg, isErr){ const s=$("status"); if(!msg){s.hidden=true; return;} s.hidden=false; s.textContent=msg; s.classList.toggle("err",!!isErr); }
+function nudgeZip(){ const z=$("zip"); setStatus("Enter your ZIP first — that's how we sort libraries by how close they are.", false); z.classList.remove("nudge"); void z.offsetWidth; z.classList.add("nudge"); z.focus(); }
+
+function pill(c){
+  const dim = c.available>0 ? "" : " none";
+  return `<span class="pill ${esc(c.css)}${dim}"><span class="dot"></span>${esc(c.label)}<span class="copies">${c.available}/${c.total}</span></span>`;
+}
+
+function render(){
+  const data = LAST;
+  const gameEl=$("game"), resEl=$("results"), footEl=$("foot");
+  if(!data || !data.game_title){
+    gameEl.innerHTML=""; resEl.hidden=true; footEl.hidden=true;
+    setStatus("No Bay Area library on BiblioCommons has that game. Try a different spelling.");
+    return;
+  }
+  // Apply the console filter.
+  const rows = data.holdings
+    .map(h => ({...h, consoles: FAMILY==="all" ? h.consoles : h.consoles.filter(c=>c.family===FAMILY)}))
+    .filter(h => h.consoles.length>0);
+  if(rows.length===0){
+    gameEl.innerHTML=""; resEl.hidden=true; footEl.hidden=true;
+    setStatus(`No Bay Area library has "${data.game_title}" on ${FAMILY_LABELS[FAMILY]||FAMILY}. Try another console.`);
+    return;
+  }
+  setStatus("");
+  gameEl.innerHTML = `<section class="game"><div>
+      <h2>${esc(data.game_title)}</h2>
+      <div class="count"><b>${rows.length}</b> of 10 Bay Area libraries have it${data.distances_available?" — sorted by drive time":""}</div>
+    </div></section>`;
+  resEl.innerHTML = rows.map(h=>{
+    const dist = (h.drive_miles==null||h.drive_minutes==null)
+      ? `<div class="dist"><span class="nodist">distance<br>unavailable</span></div>`
+      : `<div class="dist"><span class="mi">${h.drive_miles}<small> mi</small></span><span class="min">~${h.drive_minutes} min</span></div>`;
+    return `<div class="row">${dist}
+      <div class="who"><div class="sys">${esc(h.system)}</div>${h.branch?`<div class="branch">${esc(h.branch)}</div>`:""}
+        <a class="cat catalog-link" href="${esc(h.record_url)}">Open in catalog →</a></div>
+      <div class="consoles">${h.consoles.map(pill).join("")}</div></div>`;
+  }).join("");
+  resEl.hidden=false; footEl.hidden=false;
+}
+
+$("filters").addEventListener("click",(e)=>{
+  const b=e.target.closest(".fpill"); if(!b) return;
+  FAMILY=b.dataset.family;
+  [...$("filters").querySelectorAll(".fpill")].forEach(p=>p.classList.toggle("on",p===b));
+  if(LAST) render();
+});
+
+// No browser to hand the link to here, and the catalog blocks embedding, so copy
+// the link (best-effort) and show it selectably instead of erroring.
+$("results").addEventListener("click", (e)=>{
+  const a=e.target.closest("a.catalog-link"); if(!a) return;
+  e.preventDefault();
+  const url=a.getAttribute("href");
+  try{ if(navigator.clipboard){ navigator.clipboard.writeText(url); } }catch(err){}
+  setStatus("Catalog link copied — open it in your browser: " + url, false);
+});
+
+$("form").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const title=$("q").value.trim(), zip=$("zip").value.trim();
+  if(!title) return;
+  if(!zip){ nudgeZip(); return; }
+  localStorage.setItem(ZIP_KEY,zip);
+  $("go").disabled=true; $("go").textContent="Searching…";
+  $("game").innerHTML=""; $("results").hidden=true; $("foot").hidden=true;
+  setStatus("Scouring all 10 Bay Area libraries and checking every console… this takes a few seconds.");
+  try{
+    const params=new URLSearchParams({title, zip});
+    const resp=await fetch("api/search?"+params.toString());
+    const data=await resp.json();
+    if(!resp.ok) throw new Error(data.error||"Search failed.");
+    LAST=data; render();
+  }catch(err){ setStatus(err.message||"Something went wrong. Try again.", true); }
+  finally{ $("go").disabled=false; $("go").textContent="Search"; }
+});
+</script>
+</body>
+</html>

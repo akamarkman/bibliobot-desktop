@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 216 216">
+  <rect x="8" y="8" width="200" height="200" rx="46" fill="#1e4132"/>
+  <rect x="8" y="8" width="200" height="200" rx="46" fill="none" stroke="#2a5a44" stroke-width="3"/>
+  <!-- three spines on a shelf: book, disc case, game case -->
+  <rect x="50" y="62" width="30" height="96" rx="4" fill="#f4f5f0"/>
+  <rect x="55" y="76" width="20" height="4" rx="2" fill="#1e4132"/>
+  <rect x="55" y="140" width="20" height="4" rx="2" fill="#1e4132"/>
+  <rect x="87" y="52" width="34" height="106" rx="4" fill="#b0803a"/>
+  <circle cx="104" cy="88" r="11" fill="none" stroke="#f4f5f0" stroke-width="4"/>
+  <circle cx="104" cy="88" r="3" fill="#f4f5f0"/>
+  <g transform="rotate(14 150 158)">
+    <rect x="132" y="66" width="30" height="92" rx="4" fill="#d9c9a3"/>
+    <rect x="139" y="80" width="16" height="16" rx="3" fill="#1e4132"/>
+  </g>
+  <rect x="40" y="158" width="136" height="8" rx="3" fill="#f4f5f0"/>
+</svg>
