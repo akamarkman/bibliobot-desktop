@@ -7,6 +7,7 @@ datas = [("home.html", ".")]
 for app in ("library_search", "disc_finder", "game_finder"):
     datas.append((f"src/{app}/assets", f"{app}/assets"))
 datas += collect_data_files("tzdata")
+datas += collect_data_files("certifi")
 
 hidden = []
 for app in ("library_search", "disc_finder", "game_finder"):
@@ -16,7 +17,7 @@ a = Analysis(
     ["run.py"],
     pathex=["src"],
     datas=datas,
-    hiddenimports=hidden + collect_submodules("tzdata"),
+    hiddenimports=hidden + collect_submodules("tzdata") + ["certifi"],
     excludes=["tkinter"],
 )
 pyz = PYZ(a.pure)

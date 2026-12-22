@@ -23,6 +23,14 @@ from pathlib import Path
 HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 sys.path.insert(0, str(HERE / "src"))
 
+# A frozen build carries its own copy of OpenSSL, which looks for trusted
+# certificates where they sat on the build machine. On a user's Mac that folder
+# does not exist, so every secure fetch fails. Point it at certifi's bundle.
+if getattr(sys, "frozen", False):
+    import certifi
+
+    os.environ.setdefault("SSL_CERT_FILE", certifi.where())
+
 HOME = Path(os.environ.get("BIBLIOBOT_HOME", Path.home() / ".bibliobot"))
 PREFERRED_PORT = int(os.environ.get("BIBLIOBOT_PORT", "8765"))
 WATCH_EVERY_SECONDS = 24 * 60 * 60

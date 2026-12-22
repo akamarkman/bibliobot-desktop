@@ -34,6 +34,8 @@ _UA = "Mozilla/5.0 (compatible; disc-finder/1.0; library movie finder)"
 OMDB_KEY_PATH = Path(os.environ.get("OMDB_API_KEY_FILE", "data/.secrets/omdb_api_key"))
 
 _MAX_SUGGESTIONS = 8
+# "Dune (2021 film)" -> "Dune"; "Ran (Japanese film)" -> "Ran".
+_FILM_DISAMBIGUATOR = re.compile(r"\s*\((?:\d{4} )?(?:[A-Za-z]+ )?film\)$")
 
 # An HTTP getter: (url, method) -> (status_code, body_bytes).
 HttpGetter = Callable[[str, str], "tuple[int, bytes]"]
@@ -333,16 +335,57 @@ class MovieInfoResolver:
         entry = self._cache[key]
         return {**entry, "cover": entry.get("cover") or fallback}
 
+    def _wikipedia_suggest(self, query: str) -> list[str]:
+        """Film titles starting with `query`, from Wikipedia, for when no OMDb key is
+        set: Wikipedia pages whose title starts with the text and that carry a film
+        infobox, most-read first, with the "(2021 film)" disambiguator dropped."""
+        params = urllib.parse.urlencode(
+            {
+                "action": "query",
+                "format": "json",
+                "formatversion": "2",
+                "generator": "prefixsearch",
+                "gpssearch": query,
+                "gpslimit": "40",
+                "prop": "templates",
+                "tltemplates": "Template:Infobox film",
+                "tllimit": "max",
+                "redirects": "1",
+            }
+        )
+        status, body = self._http(_WIKI_SEARCH_URL.format(params), "GET")
+        if status != 200 or not body:
+            return []
+        try:
+            pages = ((json.loads(body) or {}).get("query") or {}).get("pages") or []
+        except ValueError:
+            return []
+        pages = sorted((p for p in pages if isinstance(p, dict)), key=lambda p: p.get("index", 0))
+        names: list[str] = []
+        for page in pages:
+            title = str(page.get("title") or "")
+            if not page.get("templates") or not title or "film series" in title:
+                continue
+            name = _FILM_DISAMBIGUATOR.sub("", title).strip()
+            if name and name not in names:
+                names.append(name)
+            if len(names) >= _MAX_SUGGESTIONS:
+                break
+        return names
+
     def suggest(self, query: str) -> list[str]:
-        """Up to a handful of movie titles matching `query`, from OMDb search, for
-        the search box. Cached per-process; a network failure yields no suggestions."""
+        """Up to a handful of movie titles matching `query`, from OMDb search (or
+        Wikipedia when no OMDb key is set), for the search box. Cached per-process; a network failure yields no suggestions."""
         normalized = query.strip().lower()
         if not normalized:
             return []
         if normalized not in self._suggest_cache:
             key = self._omdb_key()
             if not key:
-                return []
+                names = self._wikipedia_suggest(query)
+                if names:
+                    self._suggest_cache[normalized] = names
+                return names
             params = urllib.parse.urlencode({"apikey": key, "s": query, "type": "movie"})
             status, body = self._http(_OMDB_URL.format(params), "GET")
             if status != 200 or not body:
