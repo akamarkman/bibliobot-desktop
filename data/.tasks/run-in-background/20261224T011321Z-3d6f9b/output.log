@@ -1,0 +1,6 @@
+  "conclusion": "success",
+build (ubuntu-22.04, x86_64) success []
+build (macos-26, arm64) success []
+build (macos-15-intel, x64) success []
+build (windows-latest, x64) success []
+release skipped []

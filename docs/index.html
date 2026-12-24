@@ -66,17 +66,17 @@
     </div>
   </header>
 
-  <div class="kicker" style="margin-top:34px">Latest &middot; version 1.0.2 desktop app</div>
+  <div class="kicker" style="margin-top:34px">Latest &middot; version 1.1 desktop app</div>
   <h2 style="margin-top:4px">Download</h2>
   <div class="downloads">
-    <a class="dl" data-os="mac-arm" href="https://github.com/akamarkman/bibliobot-desktop/releases/download/v1.0.2/Bibliobot-1.0.2-mac-arm64.dmg">
-      <div class="os">Mac<span class="mine-tag">for you</span></div><div>Apple Silicon (M1 and newer)</div><div class="file">Bibliobot-1.0.2-mac-arm64.dmg</div></a>
-    <a class="dl" data-os="mac-intel" href="https://github.com/akamarkman/bibliobot-desktop/releases/download/v1.0.2/Bibliobot-1.0.2-mac-x64.dmg">
-      <div class="os">Mac<span class="mine-tag">for you</span></div><div>Intel</div><div class="file">Bibliobot-1.0.2-mac-x64.dmg</div></a>
-    <a class="dl" data-os="win" href="https://github.com/akamarkman/bibliobot-desktop/releases/download/v1.0.2/Bibliobot-1.0.2-windows-setup.exe">
-      <div class="os">Windows<span class="mine-tag">for you</span></div><div>Windows 10 and 11</div><div class="file">Bibliobot-1.0.2-windows-setup.exe</div></a>
-    <a class="dl" data-os="linux" href="https://github.com/akamarkman/bibliobot-desktop/releases/download/v1.0.2/Bibliobot-1.0.2-linux-x86_64.AppImage">
-      <div class="os">Linux<span class="mine-tag">for you</span></div><div>64-bit, most distributions</div><div class="file">Bibliobot-1.0.2-linux-x86_64.AppImage</div></a>
+    <a class="dl" data-os="mac-arm" href="https://github.com/akamarkman/bibliobot-desktop/releases/download/v1.1.0/Bibliobot-1.1.0-mac-arm64.dmg">
+      <div class="os">Mac<span class="mine-tag">for you</span></div><div>Apple Silicon (M1 and newer) &middot; 14 MB</div><div class="file">Bibliobot-1.1.0-mac-arm64.dmg</div></a>
+    <a class="dl" data-os="mac-intel" href="https://github.com/akamarkman/bibliobot-desktop/releases/download/v1.1.0/Bibliobot-1.1.0-mac-x64.dmg">
+      <div class="os">Mac<span class="mine-tag">for you</span></div><div>Intel &middot; 15 MB</div><div class="file">Bibliobot-1.1.0-mac-x64.dmg</div></a>
+    <a class="dl" data-os="win" href="https://github.com/akamarkman/bibliobot-desktop/releases/download/v1.1.0/Bibliobot-1.1.0-windows-setup.exe">
+      <div class="os">Windows<span class="mine-tag">for you</span></div><div>Windows 10 and 11 &middot; 16 MB</div><div class="file">Bibliobot-1.1.0-windows-setup.exe</div></a>
+    <a class="dl" data-os="linux" href="https://github.com/akamarkman/bibliobot-desktop/releases/download/v1.1.0/Bibliobot-1.1.0-linux-x86_64.tar.gz">
+      <div class="os">Linux<span class="mine-tag">for you</span></div><div>64-bit &middot; opens in your browser &middot; 30 MB</div><div class="file">Bibliobot-1.1.0-linux-x86_64.tar.gz</div></a>
   </div>
 
   <div class="shots">
@@ -96,14 +96,19 @@
       <li>If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>.</li>
       <li>Start Bibliobot from the Start menu.</li></ol></div>
     <div class="card"><b>Linux</b><ol>
-      <li>Right-click the .AppImage &rsaquo; Properties &rsaquo; allow running as a program (or <code>chmod +x</code> it).</li>
-      <li>Double-click it.</li></ol></div>
+      <li>Unpack the .tar.gz.</li>
+      <li>In a terminal, run <code>./bibliobot</code> inside the unpacked folder. It opens in your web browser; close the terminal to quit.</li></ol></div>
   </div>
 
   <h2>All versions</h2>
   <table>
     <thead><tr><th>Version</th><th>What it is</th><th>Download</th></tr></thead>
     <tbody>
+      <tr>
+        <td><div class="v">1.1 desktop</div>December 2026</td>
+        <td>About a tenth of the size: the window now uses the web engine already in your computer instead of carrying its own copy of Chrome. Windows installs updates on its own; a Mac shows a notice.</td>
+        <td><a href="https://github.com/akamarkman/bibliobot-desktop/releases/tag/v1.1.0">Mac, Windows, Linux</a></td>
+      </tr>
       <tr>
         <td><div class="v">1.0.2 desktop</div>December 2026</td>
         <td>Fixes searches on the Mac finding nothing: the Mac app could not make secure connections to the library sites. Movie title suggestions now work without a movie-database key.</td>
