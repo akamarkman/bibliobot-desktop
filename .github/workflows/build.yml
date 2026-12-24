@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-26
             arch: arm64
           - os: macos-15-intel
             arch: x64
@@ -64,8 +64,13 @@ jobs:
           for i in $(seq 1 90); do [ -f "$LOCK" ] && break; sleep 1; done
           PORT=$(python -c "import json,os;print(json.load(open(os.path.expanduser('~/.bibliobot/window.json')))['port'])")
           curl -sf "http://127.0.0.1:$PORT/health"; echo
-          curl -sf -m 120 "http://127.0.0.1:$PORT/movies/api/search?title=Oppenheimer&zip=94301" > ../out/search.json
-          python -c "import json;d=json.load(open('../out/search.json'));print('found', d.get('movie_title'), len(d.get('holdings') or []), 'libraries');assert d.get('movie_title')"
+          # Suggestions come from Wikipedia over a secure connection: proves the
+          # packaged app can make one (library sites may refuse GitHub's machines,
+          # so their search result is shown but not required).
+          curl -sf -m 60 "http://127.0.0.1:$PORT/movies/api/suggest?q=back%20to%20the" > ../out/suggest.json
+          python -c "import json;d=json.load(open('../out/suggest.json'));print('suggestions', d['suggestions']);assert d['suggestions']"
+          curl -sf -m 120 "http://127.0.0.1:$PORT/movies/api/search?title=Oppenheimer&zip=94301" > ../out/search.json || true
+          python -c "import json;d=json.load(open('../out/search.json'));print('library search found', d.get('movie_title'), len(d.get('holdings') or []), 'libraries')" || true
           sleep 8
           mkdir -p ../shots
           if [ "$RUNNER_OS" = macOS ]; then
@@ -73,7 +78,7 @@ jobs:
           else
             powershell -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object System.Drawing.Bitmap \$b.Width,\$b.Height; [System.Drawing.Graphics]::FromImage(\$i).CopyFromScreen(\$b.Location,[System.Drawing.Point]::Empty,\$b.Size); \$i.Save('../shots/window-${{ matrix.os }}.png')" || true
           fi
-          rm -f ../out/search.json
+          rm -f ../out/search.json ../out/suggest.json
           if [ "$RUNNER_OS" = macOS ]; then kill %1 || true; else taskkill //IM Bibliobot.exe //F || true; fi
 
       - uses: actions/upload-artifact@v5
