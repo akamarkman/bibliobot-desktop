@@ -39,8 +39,10 @@
   a.dl .file{font-family:"Space Mono",monospace; font-size:11px; color:var(--ink-soft); margin-top:4px; word-break:break-all}
   a.dl .mine-tag{display:none; white-space:nowrap; font-family:"Space Mono",monospace; font-size:10.5px; color:#fff; background:var(--pine); border-radius:4px; padding:1px 6px; margin-left:6px; vertical-align:3px}
   a.dl.mine .mine-tag{display:inline}
-  .shots{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:26px}
-  .shots img{width:100%; border-radius:10px; border:1px solid var(--line); box-shadow:var(--shadow); display:block}
+  /* A dark band behind the screenshots so the pale app screens stand out from the pale page. */
+  .shots{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:26px -40px 0; padding:34px 40px; background:#17352a; border-radius:16px; box-shadow:inset 0 0 0 1px #0d211a}
+  .shots img{width:100%; border-radius:10px; border:1px solid #0d211a; box-shadow:0 18px 40px -16px rgba(0,0,0,.7); display:block}
+  @media (max-width:1060px){ .shots{margin:26px 0 0; padding:22px} }
   .help{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-top:14px}
   .card{background:var(--paper-2); border:1px solid var(--line); border-radius:10px; padding:16px 18px; font-size:14px; color:var(--ink-soft)}
   .card b{color:var(--ink)}
