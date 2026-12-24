@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BiblioBots — questions and answers</title>
+<meta name="description" content="Answers to common questions about Bibliobot, the Bay Area library finder: installing, privacy, which libraries it searches, updates.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#eceee7; --paper-2:#f4f5f0; --ink:#181d15; --ink-soft:#4a5142;
+    --pine:#1e4132; --pine-2:#2a5a44; --brass:#b0803a; --brass-ink:#7d581f; --line:#d3d5cc;
+    --shadow:0 1px 0 rgba(24,29,21,.04), 0 8px 24px -18px rgba(24,29,21,.5);
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:Inter,system-ui,sans-serif; font-size:15px; line-height:1.55;
+    background-image:radial-gradient(rgba(24,29,21,.025) 1px, transparent 1px); background-size:22px 22px}
+  a{color:var(--pine)}
+  .wrap{max-width:980px; margin:0 auto; padding:0 20px 80px}
+  nav{padding:18px 0; font-family:"Space Mono",monospace; font-size:12px}
+  nav a{color:var(--ink-soft); text-decoration:none; border-bottom:1px solid var(--brass)}
+  header{display:grid; grid-template-columns:96px 1fr; gap:22px; align-items:center; padding:26px 0 26px; border-bottom:2px solid var(--ink)}
+  header img{width:96px; height:96px}
+  .brand{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:44px; letter-spacing:-.02em; line-height:1}
+  .brand em{font-style:normal; color:var(--pine)}
+  .tag{font-family:"Space Mono",monospace; font-size:12px; color:var(--ink-soft); margin-top:8px}
+  .sub{margin:12px 0 0; color:var(--ink-soft); max-width:64ch}
+  h2{font-family:"Space Grotesk",sans-serif; font-size:24px; margin:44px 0 6px; letter-spacing:-.01em}
+  .kicker{font-family:"Space Mono",monospace; font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:var(--brass-ink)}
+  .downloads{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-top:16px}
+  a.dl{display:block; text-decoration:none; color:inherit; background:var(--paper-2); border:1px solid var(--line); border-radius:12px;
+    padding:18px; box-shadow:var(--shadow); transition:transform .12s, border-color .12s}
+  a.dl:hover{transform:translateY(-2px); border-color:var(--pine)}
+  a.dl.mine{border-color:var(--pine); outline:2px solid var(--pine); outline-offset:-2px}
+  a.dl .os{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:20px}
+  a.dl .file{font-family:"Space Mono",monospace; font-size:11px; color:var(--ink-soft); margin-top:4px; word-break:break-all}
+  a.dl .mine-tag{display:none; white-space:nowrap; font-family:"Space Mono",monospace; font-size:10.5px; color:#fff; background:var(--pine); border-radius:4px; padding:1px 6px; margin-left:6px; vertical-align:3px}
+  a.dl.mine .mine-tag{display:inline}
+  .shots{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:26px}
+  .shots img{width:100%; border-radius:10px; border:1px solid var(--line); box-shadow:var(--shadow); display:block}
+  .help{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-top:14px}
+  .card{background:var(--paper-2); border:1px solid var(--line); border-radius:10px; padding:16px 18px; font-size:14px; color:var(--ink-soft)}
+  .card b{color:var(--ink)}
+  .card ol{margin:8px 0 0; padding-left:20px}
+  table{width:100%; border-collapse:collapse; margin-top:14px; font-size:14px; background:var(--paper-2); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  th,td{text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{font-family:"Space Mono",monospace; font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--brass-ink); font-weight:400}
+  tr:last-child td{border-bottom:none}
+  td .v{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:16px; color:var(--ink)}
+  footer{margin-top:44px; font-family:"Space Mono",monospace; font-size:11.5px; color:var(--ink-soft)}
+  @media (max-width:640px){ header{grid-template-columns:64px 1fr} header img{width:64px;height:64px} .brand{font-size:34px} .shots{grid-template-columns:1fr} }
+  details.faq{background:var(--paper-2); border:1px solid var(--line); border-radius:10px; margin-top:10px; box-shadow:var(--shadow)}
+  details.faq summary{cursor:pointer; list-style:none; padding:14px 44px 14px 18px; font-weight:600; position:relative}
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary::after{content:"+"; position:absolute; right:18px; top:11px; font-family:"Space Mono",monospace; font-size:18px; color:var(--brass-ink)}
+  details.faq[open] summary::after{content:"\2013"}
+  details.faq .ans{padding:0 18px 14px; color:var(--ink-soft); font-size:14.5px}
+  details.faq .ans p{margin:0 0 10px} details.faq .ans ul{margin:0 0 10px; padding-left:20px}
+  .more{display:inline-block; margin-top:14px; font-family:"Space Mono",monospace; font-size:12.5px; text-decoration:none; border-bottom:1px solid var(--brass)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="./">&larr; Downloads and past versions</a></nav>
+  <header>
+    <img src="icon.png" alt="">
+    <div>
+      <div class="brand">BiblioBots<em>.</em></div>
+      <div class="tag">// bay area library finders &middot; questions &amp; answers</div>
+    </div>
+  </header>
+
+  <h2>Installing and opening</h2>
+    <details class="faq" id="mac-verify"><summary>Why does my Mac say it can't verify Bibliobot? Is it safe to open?</summary><div class="ans"><p>Apple only vouches for apps whose makers pay for a developer ID. Bibliobot is a personal project without one, so macOS warns you the first time. That warning means Apple hasn't checked the app; it doesn't mean anything is wrong with it. Everything in it is built in the open from <a href='https://github.com/akamarkman/bibliobot-desktop'>its public source</a>.</p><p>To open it: click Done on the warning, open System Settings &rsaquo; Privacy &amp; Security, scroll down and click <b>Open Anyway</b> next to Bibliobot. You only do this once.</p></div></details>
+    <details class="faq" id="local-network"><summary>Why does my Mac ask to "find devices on your local network"?</summary><div class="ans"><p>macOS asks this the first time an app does anything that looks like reaching other devices at home, such as printers, TVs or other computers. Bibliobot doesn't need any of them: it only talks to itself inside your Mac and to library websites on the internet.</p><p>Click <b>Don't Allow</b>. Bibliobot keeps working. If you change your mind, it's under System Settings &rsaquo; Privacy &amp; Security &rsaquo; Local Network.</p></div></details>
+    <details class="faq" id="which-mac"><summary>Which Mac download do I need?</summary><div class="ans"><p>Open the Apple menu &rsaquo; About This Mac. If the Chip line says Apple M1, M2, M3, M4 or newer, get <b>Apple Silicon</b>. If it says Processor and Intel, get <b>Intel</b>. The download page highlights the one that fits the computer you're browsing on.</p></div></details>
+    <details class="faq" id="windows-protected"><summary>Windows says it "protected your PC." What do I do?</summary><div class="ans"><p>That's Windows SmartScreen, which warns about programs from makers who haven't bought a code-signing certificate. Click <b>More info</b>, then <b>Run anyway</b>. It only asks once.</p></div></details>
+    <details class="faq" id="linux-browser"><summary>Why does the Linux version open in my browser?</summary><div class="ans"><p>On Mac and Windows, Bibliobot borrows the web engine already built into the system to draw its window. Linux has no single built-in engine to borrow, and bringing one along would make the download five times bigger. So on Linux it runs in a terminal and opens in your usual web browser. Close the terminal to quit.</p></div></details>
+
+  <h2>Privacy and your data</h2>
+    <details class="faq" id="privacy"><summary>Does anyone see my searches?</summary><div class="ans"><p>No. Bibliobot runs entirely on your computer and asks each library's public catalog directly, the same way your browser would. There's no Bibliobot server, account or tracking. Your watchlist and settings never leave your computer.</p><p>To work out driving distances it sends your ZIP code (not your address) to OpenStreetMap's free map service.</p></div></details>
+    <details class="faq" id="data"><summary>Where are my lists and settings kept? Do they carry over?</summary><div class="ans"><p>In a hidden folder named <code>.bibliobot</code> in your home folder. Every version uses the same folder, including the classic edition, so updating keeps everything. Delete the folder to start fresh.</p></div></details>
+    <details class="faq" id="card"><summary>Do I need a library card or an account?</summary><div class="ans"><p>Not to search. Bibliobot only reads public catalogs. You'll need a card from that library to borrow or place a hold, which you do on the library's own site.</p></div></details>
+
+  <h2>Using it</h2>
+    <details class="faq" id="libraries"><summary>Which libraries does it search?</summary><div class="ans"><p>Ten Bay Area library systems, all at once:</p><ul><li>San Francisco Public Library</li><li>San Jose Public Library</li><li>Santa Clara County Library District</li><li>San Mateo County Libraries</li><li>Alameda County Library</li><li>Contra Costa County Library</li><li>Palo Alto City Library</li><li>Menlo Park Library</li><li>Sunnyvale Public Library</li><li>Hayward Public Library</li></ul><p>They're the Bay Area systems whose catalogs run on BiblioCommons. Libraries on other catalog systems (Oakland and Berkeley, for example) aren't included yet.</p></div></details>
+    <details class="faq" id="empty"><summary>Why is a search empty when I know a library has it?</summary><div class="ans"><p>A few common reasons:</p><ul><li><b>Spelling or title.</b> Try a shorter title ("Dune" rather than "Dune: Part Two 4K"). In Rewind, pick a title from the suggestions under the search box. For books, an ISBN is the most exact.</li><li><b>Format.</b> Each finder looks for one kind of thing: Shelf for books, Rewind only for movies on DVD, Blu-ray or 4K disc, Game Finder for video games. E-books and streaming copies aren't counted.</li><li><b>Not one of the ten systems.</b> See <a href='faq.html#libraries'>which libraries it searches</a>.</li></ul><p>"No Bay Area library has that movie on disc" means none of the ten catalogs listed a disc matching that title. If every search comes back empty, even for very popular titles, something is blocking Bibliobot from reaching the libraries: make sure you have the newest version, then <a href='faq.html#report'>let me know</a>.</p></div></details>
+    <details class="faq" id="movie-key"><summary>What's the movie key on the home screen? Do I need one?</summary><div class="ans"><p>It's optional. Rewind shows posters, summaries and title suggestions without it. A free key from <a href='https://www.omdbapi.com/apikey.aspx'>omdbapi.com</a> (it arrives by email) adds ratings, runtime, cast and IMDb and Rotten Tomatoes scores. Paste it into the box on the home screen once.</p></div></details>
+    <details class="faq" id="distance"><summary>How does it work out driving distance?</summary><div class="ans"><p>Enter your ZIP code once. Bibliobot finds the middle of that ZIP code on OpenStreetMap and asks OpenStreetMap's free route planner for the drive time to each branch, then sorts results nearest first. It's an estimate without traffic, and it's remembered so later searches are instant.</p></div></details>
+    <details class="faq" id="holds"><summary>Can I place a hold from Bibliobot?</summary><div class="ans"><p>Not inside Bibliobot. Each result links to that title's page on the library's own site, which opens in your browser. Sign in there with your library card to place a hold.</p></div></details>
+
+  <h2>Versions and updates</h2>
+    <details class="faq" id="updates"><summary>How do I get updates?</summary><div class="ans"><p>Bibliobot checks for a new version when it starts and every few hours while open. On Windows it offers to install it, then closes and reopens by itself. On a Mac it shows a notice with a button to this page, where you download the new version and drag it into Applications. You can also choose Help &rsaquo; Check for Updates.</p></div></details>
+    <details class="faq" id="classic"><summary>What's the difference between the desktop app and the classic edition?</summary><div class="ans"><p>The classic edition was the first version: a zip with double-click starters that sets itself up on first run and opens in your web browser. The desktop app is a normal app with its own window and nothing to set up. It also has the newer fixes; the classic edition is kept here unchanged for the record.</p></div></details>
+    <details class="faq" id="size"><summary>Why is 1.1 so much smaller than 1.0?</summary><div class="ans"><p>Versions 1.0 to 1.0.2 carried their own copy of the Chrome browser to draw the window, which made each download over 100 MB. From 1.1, Bibliobot uses the web engine your computer already has (Safari's on a Mac, Edge's on Windows), so the download is about 16 MB and it works the same.</p></div></details>
+    <details class="faq" id="uninstall"><summary>How do I uninstall it?</summary><div class="ans"><ul><li><b>Mac:</b> drag Bibliobot from Applications to the Trash.</li><li><b>Windows:</b> Settings &rsaquo; Apps &rsaquo; Installed apps &rsaquo; Bibliobot &rsaquo; Uninstall.</li><li><b>Linux:</b> delete the folder you unpacked.</li></ul><p>Your lists and settings stay in the <code>.bibliobot</code> folder in your home folder; delete that too to remove everything.</p></div></details>
+
+  <h2>Everything else</h2>
+    <details class="faq" id="outside"><summary>Can I use it outside the Bay Area?</summary><div class="ans"><p>You can run it anywhere, but it only searches the ten Bay Area systems listed above, and driving distances assume you're nearby. Other regions would need their libraries added.</p></div></details>
+    <details class="faq" id="report"><summary>Who made this, and where do I report a problem?</summary><div class="ans"><p>Bibliobot is a personal project by <a href='https://akamarkman.com/'>akamarkman</a>. To report a problem or suggest something, <a href='https://github.com/akamarkman/bibliobot-desktop/issues/new'>open an issue on GitHub</a> (free account needed), and say which version and computer you're using. The version is under Help &rsaquo; Check for Updates.</p></div></details>
+
+  <footer>Made by <a href="https://akamarkman.com/">akamarkman</a> &middot; <a href="https://github.com/akamarkman/bibliobot-desktop">source</a></footer>
+</div>
+<script>
+// Open the question named in the address (faq.html#libraries) and scroll to it.
+(function(){
+  function openHash(){ const el = location.hash && document.getElementById(location.hash.slice(1)); if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash); openHash();
+})();
+</script>
+</body>
+</html>

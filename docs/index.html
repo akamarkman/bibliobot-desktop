@@ -52,6 +52,14 @@
   td .v{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:16px; color:var(--ink)}
   footer{margin-top:44px; font-family:"Space Mono",monospace; font-size:11.5px; color:var(--ink-soft)}
   @media (max-width:640px){ header{grid-template-columns:64px 1fr} header img{width:64px;height:64px} .brand{font-size:34px} .shots{grid-template-columns:1fr} }
+  details.faq{background:var(--paper-2); border:1px solid var(--line); border-radius:10px; margin-top:10px; box-shadow:var(--shadow)}
+  details.faq summary{cursor:pointer; list-style:none; padding:14px 44px 14px 18px; font-weight:600; position:relative}
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary::after{content:"+"; position:absolute; right:18px; top:11px; font-family:"Space Mono",monospace; font-size:18px; color:var(--brass-ink)}
+  details.faq[open] summary::after{content:"\2013"}
+  details.faq .ans{padding:0 18px 14px; color:var(--ink-soft); font-size:14.5px}
+  details.faq .ans p{margin:0 0 10px} details.faq .ans ul{margin:0 0 10px; padding-left:20px}
+  .more{display:inline-block; margin-top:14px; font-family:"Space Mono",monospace; font-size:12.5px; text-decoration:none; border-bottom:1px solid var(--brass)}
 </style>
 </head>
 <body>
@@ -100,6 +108,16 @@
       <li>In a terminal, run <code>./bibliobot</code> inside the unpacked folder. It opens in your web browser; close the terminal to quit.</li></ol></div>
   </div>
 
+  <!-- FAQ:START -->
+  <h2 id="faq">Common questions</h2>
+    <details class="faq" id="mac-verify"><summary>Why does my Mac say it can't verify Bibliobot? Is it safe to open?</summary><div class="ans"><p>Apple only vouches for apps whose makers pay for a developer ID. Bibliobot is a personal project without one, so macOS warns you the first time. That warning means Apple hasn't checked the app; it doesn't mean anything is wrong with it. Everything in it is built in the open from <a href='https://github.com/akamarkman/bibliobot-desktop'>its public source</a>.</p><p>To open it: click Done on the warning, open System Settings &rsaquo; Privacy &amp; Security, scroll down and click <b>Open Anyway</b> next to Bibliobot. You only do this once.</p></div></details>
+    <details class="faq" id="local-network"><summary>Why does my Mac ask to "find devices on your local network"?</summary><div class="ans"><p>macOS asks this the first time an app does anything that looks like reaching other devices at home, such as printers, TVs or other computers. Bibliobot doesn't need any of them: it only talks to itself inside your Mac and to library websites on the internet.</p><p>Click <b>Don't Allow</b>. Bibliobot keeps working. If you change your mind, it's under System Settings &rsaquo; Privacy &amp; Security &rsaquo; Local Network.</p></div></details>
+    <details class="faq" id="privacy"><summary>Does anyone see my searches?</summary><div class="ans"><p>No. Bibliobot runs entirely on your computer and asks each library's public catalog directly, the same way your browser would. There's no Bibliobot server, account or tracking. Your watchlist and settings never leave your computer.</p><p>To work out driving distances it sends your ZIP code (not your address) to OpenStreetMap's free map service.</p></div></details>
+    <details class="faq" id="libraries"><summary>Which libraries does it search?</summary><div class="ans"><p>Ten Bay Area library systems, all at once:</p><ul><li>San Francisco Public Library</li><li>San Jose Public Library</li><li>Santa Clara County Library District</li><li>San Mateo County Libraries</li><li>Alameda County Library</li><li>Contra Costa County Library</li><li>Palo Alto City Library</li><li>Menlo Park Library</li><li>Sunnyvale Public Library</li><li>Hayward Public Library</li></ul><p>They're the Bay Area systems whose catalogs run on BiblioCommons. Libraries on other catalog systems (Oakland and Berkeley, for example) aren't included yet.</p></div></details>
+    <details class="faq" id="empty"><summary>Why is a search empty when I know a library has it?</summary><div class="ans"><p>A few common reasons:</p><ul><li><b>Spelling or title.</b> Try a shorter title ("Dune" rather than "Dune: Part Two 4K"). In Rewind, pick a title from the suggestions under the search box. For books, an ISBN is the most exact.</li><li><b>Format.</b> Each finder looks for one kind of thing: Shelf for books, Rewind only for movies on DVD, Blu-ray or 4K disc, Game Finder for video games. E-books and streaming copies aren't counted.</li><li><b>Not one of the ten systems.</b> See <a href='faq.html#libraries'>which libraries it searches</a>.</li></ul><p>"No Bay Area library has that movie on disc" means none of the ten catalogs listed a disc matching that title. If every search comes back empty, even for very popular titles, something is blocking Bibliobot from reaching the libraries: make sure you have the newest version, then <a href='faq.html#report'>let me know</a>.</p></div></details>
+  <a class="more" href="faq.html">All questions (19) &rarr;</a>
+  <!-- FAQ:END -->
+
   <h2>All versions</h2>
   <table>
     <thead><tr><th>Version</th><th>What it is</th><th>Download</th></tr></thead>
@@ -139,7 +157,7 @@
     <div class="card">Your watchlist and settings live in a folder named <code>.bibliobot</code> in your home folder. Delete it to start fresh.</div>
   </div>
 
-  <footer>Made by <a href="https://akamarkman.com/">akamarkman</a> &middot; <a href="https://github.com/akamarkman/bibliobot-desktop">source</a></footer>
+  <footer>Made by <a href="https://akamarkman.com/">akamarkman</a> &middot; <a href="faq.html">questions</a> &middot; <a href="https://github.com/akamarkman/bibliobot-desktop">source</a></footer>
 </div>
 <script>
 // Highlight the download that fits this visitor's computer.
