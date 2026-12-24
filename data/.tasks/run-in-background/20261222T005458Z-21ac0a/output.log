@@ -1,0 +1,6 @@
+  "conclusion": "success",
+build (ubuntu-22.04, --linux --x64) success []
+build (macos-15-intel, --mac --x64) success []
+build (macos-latest, --mac --arm64) success []
+build (windows-latest, --win --x64) success []
+release success []
