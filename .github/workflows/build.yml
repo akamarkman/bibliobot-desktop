@@ -1,6 +1,7 @@
-# Builds the Bibliobot desktop installers on GitHub's Mac, Windows and Linux machines.
-# Push a tag like v1.0.0 to build them and attach them to a release of that name;
-# run it by hand (Actions tab, "Run workflow") to build without releasing.
+# Builds the Bibliobot desktop downloads on GitHub's Mac, Windows and Linux machines.
+# Push a tag like v1.1.0 (matching backend/version.py) to build them and attach them
+# to a release of that name; run it by hand (Actions tab, "Run workflow") to build
+# without releasing.
 name: Build installers
 
 on:
@@ -17,17 +18,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            target: --mac --arm64
+          - os: macos-26
+            arch: arm64
           - os: macos-15-intel
-            target: --mac --x64
+            arch: x64
           - os: windows-latest
-            target: --win --x64
+            arch: x64
           - os: ubuntu-22.04
-            target: --linux --x64
+            arch: x86_64
     runs-on: ${{ matrix.os }}
-    env:
-      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend
     steps:
       - uses: actions/checkout@v5
 
@@ -35,39 +38,90 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build the search server
-        working-directory: backend
+      - name: Read the version
         run: |
-          python -m pip install -r requirements.txt pyinstaller
-          pyinstaller --noconfirm bibliobot-server.spec
+          VERSION=$(python -c "from version import VERSION; print(VERSION)")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match version.py ($VERSION)"; exit 1
+          fi
 
-      - uses: actions/setup-node@v5
+      - name: Build the app
+        run: |
+          python -m pip install -r requirements.txt pyinstaller pillow
+          pyinstaller --noconfirm bibliobot.spec
+          mkdir -p ../out
+
+      - name: Try the app (start it, search, screenshot)
+        if: runner.os != 'Linux'
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            dist/Bibliobot.app/Contents/MacOS/Bibliobot & 
+          else
+            dist/Bibliobot/Bibliobot.exe &
+          fi
+          LOCK="$HOME/.bibliobot/window.json"
+          for i in $(seq 1 90); do [ -f "$LOCK" ] && break; sleep 1; done
+          PORT=$(python -c "import json,os;print(json.load(open(os.path.expanduser('~/.bibliobot/window.json')))['port'])")
+          curl -sf "http://127.0.0.1:$PORT/health"; echo
+          # Suggestions come from Wikipedia over a secure connection: proves the
+          # packaged app can make one (library sites may refuse GitHub's machines,
+          # so their search result is shown but not required).
+          curl -sf -m 60 "http://127.0.0.1:$PORT/movies/api/suggest?q=back%20to%20the" > ../out/suggest.json
+          python -c "import json;d=json.load(open('../out/suggest.json'));print('suggestions', d['suggestions']);assert d['suggestions']"
+          curl -sf -m 120 "http://127.0.0.1:$PORT/movies/api/search?title=Oppenheimer&zip=94301" > ../out/search.json || true
+          python -c "import json;d=json.load(open('../out/search.json'));print('library search found', d.get('movie_title'), len(d.get('holdings') or []), 'libraries')" || true
+          sleep 8
+          mkdir -p ../shots
+          if [ "$RUNNER_OS" = macOS ]; then
+            screencapture -x ../shots/window-${{ matrix.os }}.png || true
+          else
+            powershell -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object System.Drawing.Bitmap \$b.Width,\$b.Height; [System.Drawing.Graphics]::FromImage(\$i).CopyFromScreen(\$b.Location,[System.Drawing.Point]::Empty,\$b.Size); \$i.Save('../shots/window-${{ matrix.os }}.png')" || true
+          fi
+          rm -f ../out/search.json ../out/suggest.json
+          if [ "$RUNNER_OS" = macOS ]; then kill %1 || true; else taskkill //IM Bibliobot.exe //F || true; fi
+
+      - uses: actions/upload-artifact@v5
+        if: runner.os != 'Linux'
         with:
-          node-version: "22"
+          name: screenshot-${{ matrix.os }}
+          path: shots/*
+          if-no-files-found: warn
 
-      - name: Package the desktop app
-        working-directory: desktop
+      - name: Package for Mac
+        if: runner.os == 'macOS'
         run: |
-          npm ci
-          npx electron-builder ${{ matrix.target }} --publish never
+          codesign --force --deep --sign - dist/Bibliobot.app
+          mkdir -p dmg && cp -R dist/Bibliobot.app dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname Bibliobot -srcfolder dmg -ov -format ULMO \
+            "../out/Bibliobot-$VERSION-mac-${{ matrix.arch }}.dmg"
+
+      - name: Package for Windows
+        if: runner.os == 'Windows'
+        run: |
+          python -c "from PIL import Image; Image.open('icon.png').save('installer/icon.ico', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])"
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          if [ ! -f "$ISCC" ]; then choco install innosetup -y --no-progress; fi
+          "$ISCC" "//DAppVersion=$VERSION" installer/windows.iss
+          cp "dist/Bibliobot-$VERSION-windows-setup.exe" ../out/
+
+      - name: Package for Linux
+        if: runner.os == 'Linux'
+        run: |
+          mv dist/bibliobot "dist/Bibliobot-$VERSION"
+          tar -C dist -czf "../out/Bibliobot-$VERSION-linux-${{ matrix.arch }}.tar.gz" "Bibliobot-$VERSION"
 
       - uses: actions/upload-artifact@v5
         with:
-          name: installer-${{ matrix.os }}
-          path: |
-            desktop/dist/Bibliobot-*.dmg
-            desktop/dist/Bibliobot-*.exe
-            desktop/dist/Bibliobot-*.AppImage
-            desktop/dist/Bibliobot-*.blockmap
-            desktop/dist/latest.yml
-            desktop/dist/latest-linux.yml
+          name: download-${{ matrix.os }}
+          path: out/*
           if-no-files-found: error
 
   release:
     needs: build
     # Release whatever built: GitHub sometimes has no Mac machine free, and one missing
-    # installer should not hold back the rest. Re-running the failed build later
-    # re-runs this step too, which adds the missing installer to the same release.
+    # download should not hold back the rest. Re-running the failed build later
+    # re-runs this step too, which adds the missing download to the same release.
     if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-latest
     steps:
@@ -76,6 +130,7 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           path: out
+          pattern: download-*
           merge-multiple: true
         continue-on-error: true
 
