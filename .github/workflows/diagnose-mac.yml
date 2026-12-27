@@ -1,0 +1,41 @@
+# Diagnostic run (by hand only): starts the Apple Silicon Mac app with network
+# tracing on and prints every lookup and connection it made, plus what macOS's
+# local network privacy check logged.
+name: Diagnose Mac network use
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    runs-on: macos-26
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build the app
+        run: |
+          python -m pip install -r requirements.txt pyinstaller pillow
+          pyinstaller --noconfirm bibliobot.spec
+      - name: Run it with tracing
+        run: |
+          START=$(date "+%Y-%m-%d %H:%M:%S")
+          BIBLIOBOT_TRACE_NET=1 dist/Bibliobot.app/Contents/MacOS/Bibliobot &
+          sleep 45
+          screencapture -x ../shot.png || true
+          kill %1 || true
+          echo "===== app trace ====="
+          grep "^NET " ~/.bibliobot/desktop.log | sort | uniq -c | sort -rn | cut -c1-400
+          echo "===== macOS privacy log ====="
+          log show --start "$START" --style compact --predicate 'process == "nehelper" OR eventMessage CONTAINS[c] "local network" OR eventMessage CONTAINS[c] "localnetwork" OR subsystem == "com.apple.network.privacy"' | cut -c1-400 | sed -n 1,200p
+      - uses: actions/upload-artifact@v5
+        with:
+          name: diagnose
+          path: |
+            shot.png
+            ~/.bibliobot/desktop.log

@@ -59,6 +59,33 @@ def _send_output_to_log() -> None:
     logging.basicConfig(stream=log, level=logging.INFO)
 
 
+def _trace_network() -> None:
+    """Diagnostic mode (BIBLIOBOT_TRACE_NET=1): log every address lookup and
+    connection with where in the code it came from, to find what macOS counts as
+    use of the local network."""
+    import socket
+    import traceback
+
+    def where() -> str:
+        frames = traceback.extract_stack()[:-2]
+        return " < ".join(f"{Path(f.filename).name}:{f.lineno}:{f.name}" for f in frames[-6:])
+
+    def wrap(owner, name):
+        original = getattr(owner, name)
+
+        def wrapper(*args, **kwargs):
+            shown = args[1:] if owner is socket.socket else args
+            print(f"NET {name} {shown!r:.120} from {where()}", flush=True)
+            return original(*args, **kwargs)
+
+        setattr(owner, name, wrapper)
+
+    for name in ("connect", "connect_ex", "sendto", "bind"):
+        wrap(socket.socket, name)
+    for name in ("getaddrinfo", "gethostbyname", "gethostbyname_ex", "gethostbyaddr", "gethostname", "getfqdn"):
+        wrap(socket, name)
+
+
 def version_tuple(text: str) -> tuple[int, ...]:
     parts = []
     for piece in text.strip().lstrip("vV").split("."):
@@ -229,6 +256,8 @@ def main() -> None:
         return
 
     _send_output_to_log()
+    if os.environ.get("BIBLIOBOT_TRACE_NET") == "1":
+        _trace_network()
     if _focus_running_copy():
         return
 
