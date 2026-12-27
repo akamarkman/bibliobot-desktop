@@ -24,12 +24,21 @@ HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 sys.path.insert(0, str(HERE / "src"))
 
 # A frozen build carries its own copy of OpenSSL, which looks for trusted
-# certificates where they sat on the build machine. On a user's Mac that folder
-# does not exist, so every secure fetch fails. Point it at certifi's bundle.
+# certificates where they sat on the build machine, a folder a user's computer
+# does not have. On Mac and Windows, trust what the computer itself trusts (as
+# browsers do), so networks that inspect secure traffic with their own
+# certificate (common at work) keep working; certifi's bundle is the fallback.
 if getattr(sys, "frozen", False):
     import certifi
 
     os.environ.setdefault("SSL_CERT_FILE", certifi.where())
+    if sys.platform in ("darwin", "win32") and os.environ.get("BIBLIOBOT_NO_TRUSTSTORE") != "1":
+        try:
+            import truststore
+
+            truststore.inject_into_ssl()
+        except Exception as exc:  # noqa: BLE001 - fall back to certifi's bundle
+            print(f"system certificates unavailable, using the bundled list: {exc!r}", flush=True)
 
 HOME = Path(os.environ.get("BIBLIOBOT_HOME", Path.home() / ".bibliobot"))
 PREFERRED_PORT = int(os.environ.get("BIBLIOBOT_PORT", "8765"))
@@ -88,6 +97,23 @@ def _install_bundled_key() -> None:
     if bundled.is_file() and not target.exists():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(bundled.read_text().strip())
+
+
+def network_check() -> None:
+    """Log whether this program can open a secure connection to the internet,
+    and if not, exactly why, with the certificate and proxy settings in use."""
+    import ssl
+
+    url = "https://openlibrary.org/"
+    try:
+        request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "Bibliobot network check"})
+        with urllib.request.urlopen(request, timeout=20) as resp:
+            print(f"network check: ok ({url} answered {resp.status})", flush=True)
+    except Exception as exc:  # noqa: BLE001 - the point is to record any failure
+        reason = getattr(exc, "reason", None)
+        print(f"network check: FAILED for {url}: {exc!r} (reason: {reason!r})", flush=True)
+        print(f"network check: certificates {ssl.get_default_verify_paths()}, SSL_CERT_FILE={os.environ.get('SSL_CERT_FILE')!r}", flush=True)
+        print(f"network check: proxies {urllib.request.getproxies()}, ssl context {ssl.SSLContext!r}", flush=True)
 
 
 def _read_status() -> dict:
@@ -238,6 +264,7 @@ def main() -> None:
     url = f"http://127.0.0.1:{port}/"
 
     threading.Thread(target=_arrivals_loop, name="arrivals", daemon=True).start()
+    threading.Thread(target=network_check, name="network-check", daemon=True).start()
     if not desktop and os.environ.get("BIBLIOBOT_NO_BROWSER") != "1":
         threading.Timer(1.0, lambda: webbrowser.open_new_tab(url)).start()
 

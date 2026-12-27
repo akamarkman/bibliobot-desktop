@@ -20,6 +20,8 @@ datas += collect_data_files("tzdata")
 datas += collect_data_files("certifi")
 
 hidden = ["run", "version", "certifi"] + collect_submodules("tzdata")
+if not LINUX:
+    hidden += collect_submodules("truststore")
 for app in ("library_search", "disc_finder", "game_finder"):
     hidden += collect_submodules(app)
 

@@ -299,6 +299,7 @@ def main() -> None:
     server = make_server("127.0.0.1", port, _FocusRoute(run.build_app(), focus), threaded=True)
     threading.Thread(target=server.serve_forever, name="server", daemon=True).start()
     threading.Thread(target=run._arrivals_loop, name="arrivals", daemon=True).start()  # noqa: SLF001
+    threading.Thread(target=run.network_check, name="network-check", daemon=True).start()
     LOCK_FILE.write_text(json.dumps({"port": port, "pid": os.getpid()}))
 
     window = webview.create_window(
