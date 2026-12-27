@@ -8,7 +8,11 @@ on:
 
 jobs:
   diagnose:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26]
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
@@ -35,7 +39,7 @@ jobs:
           log show --start "$START" --style compact --predicate 'process == "nehelper" OR eventMessage CONTAINS[c] "local network" OR eventMessage CONTAINS[c] "localnetwork" OR subsystem == "com.apple.network.privacy"' | cut -c1-400 | sed -n 1,200p
       - uses: actions/upload-artifact@v5
         with:
-          name: diagnose
+          name: diagnose-${{ matrix.os }}
           path: |
             shot.png
             ~/.bibliobot/desktop.log
