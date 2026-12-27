@@ -20,8 +20,6 @@ jobs:
         include:
           - os: macos-26
             arch: arm64
-          - os: macos-15-intel
-            arch: x64
           - os: windows-latest
             arch: x64
           - os: ubuntu-22.04

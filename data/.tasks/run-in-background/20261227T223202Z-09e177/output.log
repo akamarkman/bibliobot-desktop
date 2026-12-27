@@ -1,0 +1,6 @@
+  "conclusion": "failure",
+build (macos-15-intel, x64) failure ['Package for Mac']
+build (macos-26, arm64) success []
+build (windows-latest, x64) success []
+build (ubuntu-22.04, x86_64) success []
+release success []
