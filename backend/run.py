@@ -100,29 +100,41 @@ def _install_bundled_key() -> None:
 
 
 def network_check() -> None:
-    """Log whether this program can open a secure connection to the internet,
-    and if not, exactly why, with the certificate and proxy settings in use."""
+    """Log, for a few sites the finders depend on, whether the finders' own
+    fetcher can reach them, and if not, the underlying reason, plus the
+    certificate and proxy settings in use."""
     import ssl
+    import traceback
 
-    url = "https://openlibrary.org/"
+    from library_search.catalog import CatalogError
+
     paths = ssl.get_default_verify_paths()
     cert_file = os.environ.get("SSL_CERT_FILE") or ""
     print(
         f"network check: certificate file {cert_file!r} exists={os.path.isfile(cert_file)}; "
         f"default file {paths.openssl_cafile!r} exists={os.path.isfile(paths.openssl_cafile or '')}; "
-        f"default folder {paths.openssl_capath!r} exists={os.path.isdir(paths.openssl_capath or '')}; "
-        f"system certificates {'on' if 'truststore' in repr(ssl.SSLContext) else 'off'}",
+        f"system certificates {'on' if 'truststore' in repr(ssl.SSLContext) else 'off'}; "
+        f"proxies {urllib.request.getproxies()}",
         flush=True,
     )
-    try:
-        request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "Bibliobot network check"})
-        with urllib.request.urlopen(request, timeout=20) as resp:
-            print(f"network check: ok ({url} answered {resp.status})", flush=True)
-    except Exception as exc:  # noqa: BLE001 - the point is to record any failure
-        reason = getattr(exc, "reason", None)
-        print(f"network check: FAILED for {url}: {exc!r} (reason: {reason!r})", flush=True)
-        print(f"network check: certificates {ssl.get_default_verify_paths()}, SSL_CERT_FILE={os.environ.get('SSL_CERT_FILE')!r}", flush=True)
-        print(f"network check: proxies {urllib.request.getproxies()}, ssl context {ssl.SSLContext!r}", flush=True)
+    fetcher = HttpFetcher()
+    for url in (
+        "https://github.com/",
+        "https://openlibrary.org/",
+        "https://gateway.bibliocommons.com/v2/libraries/paloalto/rss/search?query=dune&searchType=smart",
+    ):
+        started = time.time()
+        try:
+            text = fetcher.get_text(url)
+            print(f"network check: ok {url} ({len(text)} characters, {time.time() - started:.1f}s)", flush=True)
+        except CatalogError as error:
+            cause = error.__cause__
+            reason = getattr(cause, "reason", None)
+            print(
+                f"network check: FAILED {url} after {time.time() - started:.1f}s: {cause!r} (reason: {reason!r})",
+                flush=True,
+            )
+            print("".join(traceback.format_exception(cause)).strip()[-1500:], flush=True)
 
 
 def _read_status() -> dict:
