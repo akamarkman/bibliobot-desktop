@@ -105,6 +105,15 @@ def network_check() -> None:
     import ssl
 
     url = "https://openlibrary.org/"
+    paths = ssl.get_default_verify_paths()
+    cert_file = os.environ.get("SSL_CERT_FILE") or ""
+    print(
+        f"network check: certificate file {cert_file!r} exists={os.path.isfile(cert_file)}; "
+        f"default file {paths.openssl_cafile!r} exists={os.path.isfile(paths.openssl_cafile or '')}; "
+        f"default folder {paths.openssl_capath!r} exists={os.path.isdir(paths.openssl_capath or '')}; "
+        f"system certificates {'on' if 'truststore' in repr(ssl.SSLContext) else 'off'}",
+        flush=True,
+    )
     try:
         request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "Bibliobot network check"})
         with urllib.request.urlopen(request, timeout=20) as resp:
