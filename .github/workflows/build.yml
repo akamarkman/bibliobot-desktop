@@ -93,8 +93,13 @@ jobs:
         run: |
           codesign --force --deep --sign - dist/Bibliobot.app
           mkdir -p dmg && cp -R dist/Bibliobot.app dmg/ && ln -s /Applications dmg/Applications
-          hdiutil create -volname Bibliobot -srcfolder dmg -ov -format ULMO \
-            "../out/Bibliobot-$VERSION-mac-${{ matrix.arch }}.dmg"
+          # hdiutil sometimes fails with "Resource busy" on GitHub's Macs; try a few times.
+          for attempt in 1 2 3 4 5; do
+            hdiutil create -volname Bibliobot -srcfolder dmg -ov -format ULMO \
+              "../out/Bibliobot-$VERSION-mac-${{ matrix.arch }}.dmg" && break
+            [ "$attempt" = 5 ] && exit 1
+            sleep 10
+          done
 
       - name: Package for Windows
         if: runner.os == 'Windows'
