@@ -130,6 +130,20 @@ def build_app() -> DispatcherMiddleware:
     def home() -> Response:
         return Response((HERE / "home.html").read_text(encoding="utf-8"), mimetype="text/html")
 
+    # The finders' pages load two modules from the workspace they were built in,
+    # which connect them to its window manager. Here there is no workspace, so the
+    # same names serve modules that do nothing and links stay plain links.
+    shell_stubs = {
+        "app_contract.js": "export function connectToShell() { return { location() {} }; }\n",
+        "context_menu.js": "export function installElementContextMenu() {}\n",
+    }
+
+    @hub.route("/_static/<name>")
+    def shell_stub(name: str) -> Response:
+        if name not in shell_stubs:
+            return Response("not found", status=404)
+        return Response(shell_stubs[name], mimetype="text/javascript")
+
     @hub.route("/health")
     def health() -> Response:
         return Response('{"status": "ok", "app": "bibliobot"}', mimetype="application/json")

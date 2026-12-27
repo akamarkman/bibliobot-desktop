@@ -30,26 +30,24 @@ from pydantic import ConfigDict
 
 _LOG = logging.getLogger("library_search")
 
+# Sent to the geocoding and routing services (Nominatim, OSRM), whose usage
+# policies ask clients to identify themselves.
 _UA = "bay-area-library-search/1.0 (public library catalog lookup)"
-# BiblioCommons refuses requests that do not look like a web browser (HTTP 403 since
-# December 2026), so catalog requests carry ordinary browser headers. The map and
-# routing services keep the descriptive label above, as their usage rules ask.
-_BROWSER_HEADERS = {
+# BiblioCommons answers 403 to a self-identifying User-Agent (and to a bare
+# "Mozilla/5.0") on its search and record pages, so its requests carry the
+# headers an ordinary desktop browser sends.
+_BROWSER_HEADERS: dict[str, str] = {
     "User-Agent": (
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
         "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     ),
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7",
+    "Accept": (
+        "text/html,application/xhtml+xml,application/xml;q=0.9,"
+        "application/json;q=0.9,*/*;q=0.8"
+    ),
     "Accept-Language": "en-US,en;q=0.9",
 }
-
-
-def request_headers(url: str) -> dict[str, str]:
-    """Headers for a GET of ``url``: browser-like for BiblioCommons, descriptive elsewhere."""
-    host = urllib.parse.urlsplit(url).hostname or ""
-    if host == "bibliocommons.com" or host.endswith(".bibliocommons.com"):
-        return dict(_BROWSER_HEADERS)
-    return {"User-Agent": _UA}
+_BIBLIOCOMMONS_DOMAIN = "bibliocommons.com"
 _DC = "{http://purl.org/dc/elements/1.1/}"
 _ASSETS = Path(__file__).parent / "assets"
 
@@ -134,8 +132,19 @@ class Fetcher(BaseModel):
             raise CatalogError(f"bad JSON from {url}") from error
 
 
+def request_headers(url: str) -> dict[str, str]:
+    """The headers ``HttpFetcher`` sends for ``url``: browser headers for any
+    BiblioCommons host, the descriptive User-Agent for everything else."""
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    if host == _BIBLIOCOMMONS_DOMAIN or host.endswith("." + _BIBLIOCOMMONS_DOMAIN):
+        return dict(_BROWSER_HEADERS)
+    return {"User-Agent": _UA}
+
+
 class HttpFetcher(Fetcher):
-    """Production fetcher: a plain urllib GET with the headers ``request_headers`` picks."""
+    """Production fetcher: a plain urllib GET. BiblioCommons gets browser
+    headers (it refuses self-identifying clients); other hosts get a
+    descriptive User-Agent."""
 
     def get_text(self, url: str) -> str:
         http_request = urllib.request.Request(url, headers=request_headers(url))

@@ -160,7 +160,7 @@ function render(){
       : `<div class="dist"><span class="mi">${h.drive_miles}<small> mi</small></span><span class="min">~${h.drive_minutes} min</span></div>`;
     return `<div class="row">${dist}
       <div class="who"><div class="sys">${esc(h.system)}</div>${h.branch?`<div class="branch">${esc(h.branch)}</div>`:""}
-        <a class="cat catalog-link" href="${esc(h.record_url)}">Open in catalog →</a></div>
+        <a class="cat catalog-link" href="${esc(h.record_url)}" target="_blank" rel="noopener">Open in catalog →</a></div>
       <div class="consoles">${h.consoles.map(pill).join("")}</div></div>`;
   }).join("");
   resEl.hidden=false; footEl.hidden=false;
@@ -173,15 +173,6 @@ $("filters").addEventListener("click",(e)=>{
   if(LAST) render();
 });
 
-// No browser to hand the link to here, and the catalog blocks embedding, so copy
-// the link (best-effort) and show it selectably instead of erroring.
-$("results").addEventListener("click", (e)=>{
-  const a=e.target.closest("a.catalog-link"); if(!a) return;
-  e.preventDefault();
-  const url=a.getAttribute("href");
-  try{ if(navigator.clipboard){ navigator.clipboard.writeText(url); } }catch(err){}
-  setStatus("Catalog link copied — open it in your browser: " + url, false);
-});
 
 $("form").addEventListener("submit", async (e)=>{
   e.preventDefault();

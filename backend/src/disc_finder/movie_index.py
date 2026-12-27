@@ -56,7 +56,7 @@ def _now_iso() -> str:
 def _normalize_formats(raw: object) -> list[dict]:
     """Coerce a stored/collected formats list into clean {label, css, total, available}."""
     formats: list[dict] = []
-    for item in raw or []:
+    for item in raw if isinstance(raw, list) else []:
         if not isinstance(item, dict) or not item.get("label"):
             continue
         formats.append(

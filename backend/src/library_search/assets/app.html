@@ -205,7 +205,7 @@ function distCell(h){
 }
 
 function statCell(h, wantCopies){
-  const link = `<a class="catalog-link" href="${esc(h.record_url)}" rel="noopener">Open in catalog →</a>`;
+  const link = `<a class="catalog-link" href="${esc(h.record_url)}" target="_blank" rel="noopener">Open in catalog →</a>`;
   if(!wantCopies){
     const chips = (h.formats||[]).map(f=>`<span class="chip">${esc(f)}</span>`).join("");
     return `<div class="stat"><span class="stamp own">in collection</span>${link}</div>`;
@@ -256,17 +256,6 @@ function render(data){
   resEl.hidden = false; footEl.hidden = false;
 }
 
-// This environment has no browser to hand the link to, and the catalog blocks
-// being embedded, so surface the link for the user to open wherever they browse:
-// copy it (best-effort) and show it selectably instead of erroring.
-$("results").addEventListener("click", (e)=>{
-  const a = e.target.closest("a.catalog-link");
-  if(!a){ return; }
-  e.preventDefault();
-  const url = a.getAttribute("href");
-  try{ if(navigator.clipboard){ navigator.clipboard.writeText(url); } }catch(err){}
-  setStatus("Catalog link copied — open it in your browser: " + url, false);
-});
 
 // Home-screen browse shelf: load the curated jackets and let a tap run a search.
 function searchFor(title){

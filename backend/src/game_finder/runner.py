@@ -34,7 +34,7 @@ import urllib.parse
 from pathlib import Path
 
 from flask import Flask, Response, request
-from library_search.workspace_open import open_in_workspace
+from library_search.shell_page import register_shell_module_routes, with_shell_page_script
 from werkzeug.serving import run_simple
 
 from game_finder import games
@@ -55,6 +55,7 @@ DATA_DIR = Path(os.environ.get("GAME_FINDER_DATA_DIR", "data/.apps/game-finder")
 PORT = int(os.environ.get("GAME_FINDER_PORT", "8096"))
 
 app = Flask("game_finder", static_folder=None)
+register_shell_module_routes(app)
 
 
 _ASSETS = Path(__file__).parent / "assets"
@@ -62,7 +63,7 @@ _ASSETS = Path(__file__).parent / "assets"
 
 @app.route("/")
 def index() -> Response:
-    return Response((_ASSETS / "app.html").read_text(), mimetype="text/html")
+    return Response(with_shell_page_script((_ASSETS / "app.html").read_text()), mimetype="text/html")
 
 
 @app.route("/api/search")
@@ -91,23 +92,6 @@ def api_search() -> Response:
         ],
     }
     return Response(json.dumps(payload), mimetype="application/json")
-
-
-def _is_catalog_url(url: str) -> bool:
-    try:
-        parsed = urllib.parse.urlparse(url)
-    except ValueError:
-        return False
-    return parsed.scheme == "https" and parsed.hostname is not None and parsed.hostname.endswith(".bibliocommons.com")
-
-
-@app.route("/api/open-catalog", methods=["POST"])
-def api_open_catalog() -> Response:
-    url = (request.args.get("url") or "").strip()
-    if not _is_catalog_url(url):
-        return Response(json.dumps({"ok": False, "error": "not a catalog url"}), status=400, mimetype="application/json")
-    opener = app.config.get("game_finder_opener", open_in_workspace)
-    return Response(json.dumps({"ok": opener(url)}), mimetype="application/json")
 
 
 @app.route("/health")

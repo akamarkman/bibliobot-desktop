@@ -30,14 +30,13 @@ serves at ``/``.
 import json
 import os
 import re
-import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
 from flask import Flask, Response, request
 from library_search import catalog
-from library_search.workspace_open import open_in_workspace
+from library_search.shell_page import register_shell_module_routes, with_shell_page_script
 from werkzeug.serving import run_simple
 
 from disc_finder import movie_index, movies, store, streaming
@@ -57,6 +56,7 @@ ARRIVALS_FILE = Path(
 PORT = int(os.environ.get("DISC_FINDER_PORT", "8097"))
 
 app = Flask("disc_finder", static_folder=None)
+register_shell_module_routes(app)
 
 _ASSETS = Path(__file__).parent / "assets"
 
@@ -96,7 +96,7 @@ def _json(payload: dict, status: int = 200) -> Response:
 
 @app.route("/")
 def index() -> Response:
-    return Response((_ASSETS / "app.html").read_text(), mimetype="text/html")
+    return Response(with_shell_page_script((_ASSETS / "app.html").read_text()), mimetype="text/html")
 
 
 def _distances(zip_code: str, data_dir: Path, fetcher: "catalog.Fetcher | None") -> dict:
@@ -495,23 +495,6 @@ def api_suggest() -> Response:
     if len(query) < 2:
         return _json({"suggestions": []})
     return _json({"suggestions": _resolver().suggest(query)})
-
-
-def _is_catalog_url(url: str) -> bool:
-    try:
-        parsed = urllib.parse.urlparse(url)
-    except ValueError:
-        return False
-    return parsed.scheme == "https" and parsed.hostname is not None and parsed.hostname.endswith(".bibliocommons.com")
-
-
-@app.route("/api/open-catalog", methods=["POST"])
-def api_open_catalog() -> Response:
-    url = (request.args.get("url") or "").strip()
-    if not _is_catalog_url(url):
-        return _json({"ok": False, "error": "not a catalog url"}, status=400)
-    opener = app.config.get("disc_finder_opener", open_in_workspace)
-    return _json({"ok": opener(url)})
 
 
 @app.route("/health")

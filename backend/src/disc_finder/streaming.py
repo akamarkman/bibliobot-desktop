@@ -205,8 +205,7 @@ class StreamingClient:
                 grouped[group].append(name)
         for group in _GROUPS:
             grouped[group].sort()
-        grouped["checked"] = True
-        return grouped
+        return {**grouped, "checked": True}
 
     def offers(self, title: str, year: "int | None" = None, prefer_show: bool = False) -> dict:
         """Where `title` streams / rents / sells online, grouped by payment type.

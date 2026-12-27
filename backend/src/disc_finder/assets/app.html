@@ -428,15 +428,6 @@ function pill(f){ const dim=f.available>0?"":" none";
 // ---- search ----
 let LAST = null, FMT = "all", AVAIL = false;
 
-async function openCatalog(url){
-  try{
-    const r = await fetch("./api/open-catalog?url="+encodeURIComponent(url), {method:"POST"});
-    const d = await r.json();
-    if(d.ok) return;
-  }catch(e){}
-  try{ if(navigator.clipboard) navigator.clipboard.writeText(url); }catch(e){}
-  setStatus("Catalog link copied — open it in your browser: "+url, false);
-}
 function setStatus(msg, isErr){ const s=$("status"); if(!msg){s.hidden=true; return;} s.hidden=false; s.textContent=msg; s.classList.toggle("err",!!isErr); }
 
 function render(){
@@ -473,7 +464,7 @@ function render(){
       : `<div class="dist"><span class="mi">${h.drive_miles}<small> mi</small></span><span class="min">~${h.drive_minutes} min</span></div>`;
     return `<div class="row">${dist}
       <div class="who"><div class="sys">${esc(h.system)}</div>${h.branch?`<div class="branch">${esc(h.branch)}</div>`:""}
-        <a class="cat catalog-link" href="${esc(h.record_url)}">Open in catalog →</a></div>
+        <a class="cat catalog-link" href="${esc(h.record_url)}" target="_blank" rel="noopener">Open in catalog →</a></div>
       <div class="discs">${h.formats.map(pill).join("")}</div></div>`;
   }).join("");
   resEl.hidden=false; footEl.hidden=false; refreshStars();
@@ -521,11 +512,6 @@ $("filters").addEventListener("click",(e)=>{
   FMT=b.dataset.fmt;
   [...$("filters").querySelectorAll(".fpill[data-fmt]")].forEach(p=>p.classList.toggle("on",p===b));
   if(LAST) render();
-});
-// Catalog links open as a workspace tab (embedded client blocks target=_blank).
-$("results").addEventListener("click",(e)=>{
-  const a=e.target.closest("a.catalog-link"); if(!a) return;
-  e.preventDefault(); openCatalog(a.getAttribute("href"));
 });
 
 // ---- poster grid (arrivals / browse / watchlist) ----
@@ -687,7 +673,7 @@ function renderDetail(d){
       <div class="holdtop"><div class="sys" style="font-weight:600">${esc(h.system)}${h.branch?` <span style="color:var(--ink-soft);font-weight:400">— ${esc(h.branch)}</span>`:""}</div>
       ${h.drive_miles!=null?`<span class="min" style="font-family:'Space Mono',monospace;font-size:12px;color:var(--brass-ink)">${esc(h.drive_miles)} mi · ${esc(h.drive_minutes)} min</span>`:""}</div>
       <div class="discs" style="justify-content:flex-start;margin-top:9px">${(h.formats||[]).map(pill).join("")}
-        <a class="cat catalog-link" href="${esc(h.record_url)}" style="margin-top:0;align-self:center">Open in catalog →</a></div></div>`).join("");
+        <a class="cat catalog-link" href="${esc(h.record_url)}" target="_blank" rel="noopener" style="margin-top:0;align-self:center">Open in catalog →</a></div></div>`).join("");
   const synopsis = info.synopsis
     ? `<p class="synopsis" style="-webkit-line-clamp:6">${esc(info.synopsis)}</p>`
     : (d.loading ? `<p class="synopsis" style="opacity:.55">Loading synopsis…</p>` : "");
@@ -777,7 +763,8 @@ async function openDetail(title){
     const star=e.target.closest(".star");
     if(star){ e.preventDefault(); e.stopPropagation(); toggleStar(star.getAttribute("data-star"),star.getAttribute("data-cover"),star.getAttribute("data-url")); return; }
     const cat=e.target.closest("a.catalog-link");
-    if(cat){ e.preventDefault(); openCatalog(cat.getAttribute("href")); return; }
+    // A catalog link is a plain link: the workspace opens it in the user's own browser.
+    if(cat) return;
     const item=e.target.closest("[data-detail]");
     if(item) openDetail(item.getAttribute("data-detail"));
   });
