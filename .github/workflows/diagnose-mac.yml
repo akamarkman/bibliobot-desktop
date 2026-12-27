@@ -1,6 +1,8 @@
-# Diagnostic run (by hand only): starts the Apple Silicon Mac app with network
-# tracing on and prints every lookup and connection it made, plus what macOS's
-# local network privacy check logged.
+# Diagnostic run (by hand only). Recreates a network that inspects secure
+# traffic with its own certificate (as many workplaces do): a local proxy whose
+# certificate the Mac trusts. Runs the app through it twice, once with only the
+# bundled certificate list and once trusting the Mac's own certificates, and
+# prints the app's network check from each.
 name: Diagnose Mac network use
 
 on:
@@ -26,20 +28,27 @@ jobs:
         run: |
           python -m pip install -r requirements.txt pyinstaller pillow
           pyinstaller --noconfirm bibliobot.spec
-      - name: Run it with tracing
+      - name: Start an inspecting proxy the Mac trusts
         run: |
-          START=$(date "+%Y-%m-%d %H:%M:%S")
-          BIBLIOBOT_TRACE_NET=1 dist/Bibliobot.app/Contents/MacOS/Bibliobot &
-          sleep 45
-          screencapture -x ../shot.png || true
-          kill %1 || true
-          echo "===== app trace ====="
-          grep "^NET " ~/.bibliobot/desktop.log | sort | uniq -c | sort -rn | cut -c1-400
-          echo "===== macOS privacy log ====="
-          log show --start "$START" --style compact --predicate 'process == "nehelper" OR eventMessage CONTAINS[c] "local network" OR eventMessage CONTAINS[c] "localnetwork" OR subsystem == "com.apple.network.privacy"' | cut -c1-400 | sed -n 1,200p
-      - uses: actions/upload-artifact@v5
-        with:
-          name: diagnose-${{ matrix.os }}
-          path: |
-            shot.png
-            ~/.bibliobot/desktop.log
+          python -m venv /tmp/mitm && /tmp/mitm/bin/pip install -q mitmproxy
+          /tmp/mitm/bin/mitmdump -p 8080 -q > /tmp/mitm.log 2>&1 &
+          for i in $(seq 1 60); do [ -f ~/.mitmproxy/mitmproxy-ca-cert.pem ] && break; sleep 1; done
+          sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ~/.mitmproxy/mitmproxy-ca-cert.pem
+          curl -sS -o /dev/null -w "curl through proxy: %{http_code}\n" --proxy http://127.0.0.1:8080 https://openlibrary.org/
+      - name: Run the app through it
+        run: |
+          run_app() {
+            rm -rf ~/.bibliobot
+            env HTTPS_PROXY=http://127.0.0.1:8080 HTTP_PROXY=http://127.0.0.1:8080 "$@" dist/Bibliobot.app/Contents/MacOS/Bibliobot &
+            APP=$!
+            for i in $(seq 1 60); do grep -q "network check" ~/.bibliobot/desktop.log 2>/dev/null && break; sleep 1; done
+            PORT=$(python -c "import json,os;print(json.load(open(os.path.expanduser('~/.bibliobot/window.json')))['port'])")
+            curl -s -m 60 "http://127.0.0.1:$PORT/movies/api/suggest?q=back%20to%20the" | cut -c1-160; echo
+            grep "network check\|system certificates" ~/.bibliobot/desktop.log | cut -c1-400
+            kill $APP || true
+            sleep 3
+          }
+          echo "===== A: bundled certificate list only (like 1.1.2) ====="
+          run_app BIBLIOBOT_NO_TRUSTSTORE=1
+          echo "===== B: the Mac's own certificates (1.1.3) ====="
+          run_app BIBLIOBOT_NO_TRUSTSTORE=0
