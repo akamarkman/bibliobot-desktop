@@ -44,6 +44,9 @@ os.environ.setdefault("DISC_WATCH_DATA_DIR", str(HOME / "movies-watch"))
 os.environ.setdefault("DISC_FINDER_ARRIVALS_FILE", str(HOME / "movies-watch" / "new_movies.json"))
 os.environ.setdefault("OMDB_API_KEY_FILE", str(HOME / "omdb_api_key"))
 
+import http.server  # noqa: E402
+import socketserver  # noqa: E402
+
 from flask import Flask, Response, redirect, request  # noqa: E402
 from werkzeug.middleware.dispatcher import DispatcherMiddleware  # noqa: E402
 from werkzeug.serving import run_simple  # noqa: E402
@@ -55,6 +58,20 @@ from library_search import runner as books_app  # noqa: E402
 from library_search.catalog import HttpFetcher  # noqa: E402
 
 _STATUS_FILE = HOME / "status.json"
+
+
+def _server_bind_without_name_lookup(self) -> None:
+    """Python's web server looks up a name for its own address when it starts
+    (a reverse lookup of 127.0.0.1). A Mac may send that lookup over the home
+    network, which can make macOS ask for local network access. The name is only
+    used in messages, so use the address itself."""
+    socketserver.TCPServer.server_bind(self)
+    host, port = self.server_address[:2]
+    self.server_name = host
+    self.server_port = port
+
+
+http.server.HTTPServer.server_bind = _server_bind_without_name_lookup
 
 
 def _open_in_browser(url: str) -> bool:
