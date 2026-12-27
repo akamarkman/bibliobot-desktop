@@ -77,6 +77,10 @@ jobs:
             powershell -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object System.Drawing.Bitmap \$b.Width,\$b.Height; [System.Drawing.Graphics]::FromImage(\$i).CopyFromScreen(\$b.Location,[System.Drawing.Point]::Empty,\$b.Size); \$i.Save('../shots/window-${{ matrix.os }}.png')" || true
           fi
           rm -f ../out/search.json ../out/suggest.json
+          # The app checks for a newer version 10 seconds after it starts; that check must reach GitHub.
+          for i in $(seq 1 40); do grep -q "update check" ~/.bibliobot/desktop.log && break; sleep 1; done
+          grep "update check" ~/.bibliobot/desktop.log
+          grep -q "update check: newest is" ~/.bibliobot/desktop.log
           if [ "$RUNNER_OS" = macOS ]; then kill %1 || true; else taskkill //IM Bibliobot.exe //F || true; fi
 
       - uses: actions/upload-artifact@v5

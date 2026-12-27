@@ -18,6 +18,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
 import webbrowser
 from pathlib import Path
@@ -27,7 +28,8 @@ from version import VERSION
 HOME = Path(os.environ.get("BIBLIOBOT_HOME", Path.home() / ".bibliobot"))
 LOCK_FILE = HOME / "window.json"
 LOG_FILE = HOME / "desktop.log"
-RELEASES_API = "https://api.github.com/repos/akamarkman/bibliobot-desktop/releases/latest"
+RELEASES_PAGE = "https://github.com/akamarkman/bibliobot-desktop/releases"
+LATEST_PAGE = RELEASES_PAGE + "/latest"
 DOWNLOAD_PAGE = "https://akamarkman.github.io/bibliobot-desktop/"
 FIRST_CHECK_SECONDS = 10
 CHECK_EVERY_SECONDS = 6 * 60 * 60
@@ -130,16 +132,33 @@ class _FocusRoute:
 # -- updates --------------------------------------------------------------------
 
 
-def _latest_release() -> dict | None:
-    request = urllib.request.Request(
-        RELEASES_API,
-        headers={"User-Agent": f"Bibliobot-desktop/{VERSION}", "Accept": "application/vnd.github+json"},
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=20) as resp:
-            return json.loads(resp.read())
-    except (OSError, ValueError):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):  # noqa: ANN002, ANN003 - urllib's signature
         return None
+
+
+def latest_version() -> tuple[str | None, str]:
+    """The newest published version, and if it could not be found, why (for the log).
+
+    Reads where github.com/<repo>/releases/latest redirects to (.../tag/v1.2.3)
+    rather than calling GitHub's API, which allows a computer only 60 calls an
+    hour without an account and then refuses."""
+    request = urllib.request.Request(LATEST_PAGE, method="HEAD", headers={"User-Agent": f"Bibliobot-desktop/{VERSION}"})
+    opener = urllib.request.build_opener(_NoRedirect)
+    try:
+        with opener.open(request, timeout=20) as resp:
+            return None, f"expected a redirect, got HTTP {resp.status}"
+    except urllib.error.HTTPError as error:
+        location = error.headers.get("Location", "") if error.code in (301, 302, 303, 307, 308) else ""
+        if "/releases/tag/" not in location:
+            return None, f"HTTP {error.code} {location!r}"
+        return location.rsplit("/releases/tag/", 1)[1].strip("/").lstrip("vV"), ""
+    except (OSError, ValueError) as error:
+        return None, f"{type(error).__name__}: {error}"
+
+
+def windows_installer_url(version: str) -> str:
+    return f"{RELEASES_PAGE}/download/v{version}/Bibliobot-{version}-windows-setup.exe"
 
 
 class Updates:
@@ -177,15 +196,17 @@ class Updates:
             self.lock.release()
 
     def _check(self, manual: bool) -> None:
-        release = _latest_release()
-        if not release:
+        latest, problem = latest_version()
+        if not latest:
+            logging.warning("update check: could not find the latest version (%s)", problem)
             if manual:
                 self.window.create_confirmation_dialog(
-                    "Could not check for updates", "Bibliobot could not reach GitHub. Try again later."
+                    "Could not check for updates",
+                    "Bibliobot could not reach its download page on GitHub. Check your internet connection and try again.",
                 )
             return
-        latest = str(release.get("tag_name") or "").lstrip("vV")
-        if not latest or not is_newer(latest, VERSION):
+        logging.info("update check: newest is %s, this is %s", latest, VERSION)
+        if not is_newer(latest, VERSION):
             if manual:
                 self.window.create_confirmation_dialog(
                     "Bibliobot is up to date", f"You have the newest version, {VERSION}."
@@ -194,16 +215,12 @@ class Updates:
         if latest in self.offered and not manual:
             return
         self.offered.add(latest)
-        installer = next(
-            (a for a in release.get("assets") or [] if str(a.get("name", "")).endswith("-windows-setup.exe")),
-            None,
-        )
-        if sys.platform == "win32" and getattr(sys, "frozen", False) and installer:
+        if sys.platform == "win32" and getattr(sys, "frozen", False):
             if self.window.create_confirmation_dialog(
                 f"Bibliobot {latest} is available",
                 f"You have {VERSION}. Install the new version now? Bibliobot will close and reopen by itself.",
             ):
-                self._install_windows(installer["browser_download_url"], installer["name"])
+                self._install_windows(windows_installer_url(latest), f"Bibliobot-{latest}-windows-setup.exe")
             return
         if self.window.create_confirmation_dialog(
             f"Bibliobot {latest} is available",
